@@ -218,3 +218,22 @@ edit("carplay/mibflow_precheck.sh", '''    [ "$PC_TRAIN" = MHI2Q_ER_AUG22_P5092 
         pc_fail FIRMWARE "expected MHI2Q_ER_AUG22_P5092 or P5152, got ${PC_TRAIN:-UNREADABLE}''')
 edit("carplay/mibflow_precheck.sh", "    echo 'FIRMWARE_GATE=PASS MHI2Q_ER_AUG22_P5092 MU1329'",
      '    echo "FIRMWARE_GATE=PASS $PC_TRAIN MU1329"')
+
+# 1.0.3-beta1: self-test (read only).  GEM Serwis entry + the script on the card for a manual run
+# (emulator / after uninstall: sh <card>/mod/selftest.sh uninstalled).  The installer writes its
+# references (payload/install_custom.sh before tx_commit); the uninstaller moves the stock one to /tmp
+# and runs the check at its end (the result never changes the uninstall's own exit code).
+import shutil as _shs
+for _dst in (W / "mod/menu/carplay_menu/scripts/carplay/mibflow_selftest.sh", W / "mod/selftest.sh"):
+    _shs.copy2(KIT / "selftest/mibflow_selftest.sh", _dst); _dst.chmod(0o755)
+_shs.copy2(KIT / "selftest/mibflow_selftest_gem.sh", W / "mod/menu/carplay_menu/scripts/carplay/mibflow_selftest_gem.sh")
+(W / "mod/menu/carplay_menu/scripts/carplay/mibflow_selftest_gem.sh").chmod(0o755)
+edit(U, 'echo "DONE (uninstall). Pre-MIBFlow configured baseline restored where backup existed. Reboot the HU."\n',
+     'echo "DONE (uninstall). Pre-MIBFlow configured baseline restored where backup existed. Reboot the HU."\n'
+     '# 1.0.3-beta1: self-test after uninstall (read only; its result does not change this exit code)\n'
+     'if [ -r /mnt/app/eso/hmi/engdefs/scripts/carplay/mibflow_selftest.sh ]; then\n'
+     '    echo ""\n'
+     '    /bin/sh /mnt/app/eso/hmi/engdefs/scripts/carplay/mibflow_selftest.sh uninstalled || echo "(the self-test found differences - send this log)"\n'
+     'fi\n'
+     'rm -f /mnt/app/root/mibflow_stock.ref /mnt/app/root/hooks/mibflow_selftest.ref 2>/dev/null\n'
+     'exit 0\n')

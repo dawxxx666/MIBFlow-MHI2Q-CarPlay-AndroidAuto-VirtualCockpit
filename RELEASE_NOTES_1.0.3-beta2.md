@@ -1,4 +1,4 @@
-# MIBFlow 1.0.3-beta1
+# MIBFlow 1.0.3-beta2
 
 🇬🇧 English · 🇵🇱 [Polski niżej](#polski)
 
@@ -9,18 +9,26 @@ Read the [README](README.md) before installing – especially *Before you start*
 
 | File | What it is |
 |---|---|
-| `MIBFlow_1.0.3-beta1_GITHUB_P5092_P5152_MU1329.zip` | The package to install (copy `carplay` and `mod` onto your M.I.B. SD card). M.I.B. is not included. |
-| `MIBFlow_1.0.3-beta1_GITHUB_SOURCE.zip` | Source code (GPL-3.0-or-later). |
+| `MIBFlow_1.0.3-beta2_GITHUB_P5092_P5152_MU1329.zip` | The package to install (copy `carplay` and `mod` onto your M.I.B. SD card). M.I.B. is not included. |
+| `MIBFlow_1.0.3-beta2_GITHUB_SOURCE.zip` | Source code (GPL-3.0-or-later). |
 
 SHA-256 (check it before installing):
 
 ```
-addf0eec77e662ac9671b8f4a5a4d823a63e108084660bbfd7f0fa9d46c7c1da  MIBFlow_1.0.3-beta1_GITHUB_P5092_P5152_MU1329.zip
-42711ba2278e928d60767e12cf35e33369ecdcdeccc263b2850f1ce1d033eb54  MIBFlow_1.0.3-beta1_GITHUB_SOURCE.zip
+d405d5149db081b11c3d64e4a58da8e7ed1c231b0340cb88bfe1446618ef4eaa  MIBFlow_1.0.3-beta2_GITHUB_P5092_P5152_MU1329.zip
+1c1ab81d9f742b35f67a1cd3f334c498639c3c8ca03a5f536ab925e73c1c4061  MIBFlow_1.0.3-beta2_GITHUB_SOURCE.zip
 ```
 
 ## ⚠️ Test version (pre-release)
 New fixes below are **not yet tested in a car**. If you want only car-tested changes, wait for the final 1.0.3.
+
+## New in 1.0.3-beta2
+- **Install self-test:** GEM → MIBFlow → Service → "Install self-test" checks (without changing
+  anything) that the install is complete and prints PASS/FAIL; the report also goes to the card.
+  Uninstalling runs the same check at the end and writes the result to its log.
+- 5 scripts (GEM menu, save logs, touchpad) no longer stop when started from the second CPU
+  without arguments – the same bug class that broke the M.I.B. install in 1.0.2 betas.
+- Every build now checks all shell scripts for that bug class and for syntax the QNX shell lacks.
 
 ## New in 1.0.3-beta1
 - **Android Auto: Sport ↔ Classic cockpit switch** moves the map to the right place without
@@ -71,7 +79,7 @@ New fixes below are **not yet tested in a car**. If you want only car-tested cha
 - An update from GEM with a package without M.I.B. keeps MIBFlow's MMI texts instead of
   failing.
 
-Full history: `MIBFLOW_1.0.3-beta1_CHANGELOG_PL.txt` (Polish) in the package.
+Full history: `MIBFLOW_1.0.3-beta2_CHANGELOG_PL.txt` (Polish) in the package.
 
 ## Known limitations
 See the [README](README.md#known-limitations).
@@ -79,7 +87,7 @@ See the [README](README.md#known-limitations).
 ---
 
 <a id="polski"></a>
-# MIBFlow 1.0.3-beta1 (PL)
+# MIBFlow 1.0.3-beta2 (PL)
 
 Dla **MHI2Q_ER_AUG22_P5092 / MU 1329** (oraz **P5152 / MU 1329** – to samo oprogramowanie modułu, potwierdzone przez właściciela P5152). Sprawdzone w moim aucie (Audi A4 Allroad B9).
 Przed instalacją przeczytaj [README_PL](README_PL.md) – szczególnie *Zanim zaczniesz*.
@@ -88,13 +96,22 @@ Przed instalacją przeczytaj [README_PL](README_PL.md) – szczególnie *Zanim z
 
 | Plik | Co to jest |
 |---|---|
-| `MIBFlow_1.0.3-beta1_GITHUB_P5092_P5152_MU1329.zip` | Paczka do instalacji (foldery `carplay` i `mod` na kartę SD z M.I.B.). Bez M.I.B. |
-| `MIBFlow_1.0.3-beta1_GITHUB_SOURCE.zip` | Kod źródłowy (GPL-3.0-or-later). |
+| `MIBFlow_1.0.3-beta2_GITHUB_P5092_P5152_MU1329.zip` | Paczka do instalacji (foldery `carplay` i `mod` na kartę SD z M.I.B.). Bez M.I.B. |
+| `MIBFlow_1.0.3-beta2_GITHUB_SOURCE.zip` | Kod źródłowy (GPL-3.0-or-later). |
 
 SHA-256 – jak wyżej.
 
 ## ⚠️ Wersja testowa (pre-release)
 Nowe poprawki niżej **nie były jeszcze testowane w aucie**. Jeśli chcesz tylko zmian sprawdzonych w aucie – poczekaj na finalne 1.0.3.
+
+## Nowe w 1.0.3-beta2
+- **Test instalacji:** GEM → MIBFlow → Serwis → „Test instalacji” sprawdza (niczego nie zmieniając),
+  czy instalacja jest kompletna, i wypisuje PASS/FAIL; raport trafia też na kartę. Odinstalowanie
+  robi ten sam test na końcu i wpisuje wynik do swojego logu.
+- 5 skryptów (menu GEM, zapis logów, touchpad) nie zatrzymuje się już przy uruchomieniu z drugiego
+  procesora bez argumentów – ta sama klasa błędu, która psuła instalację z M.I.B. w betach 1.0.2.
+- Każde budowanie sprawdza teraz wszystkie skrypty pod kątem tej klasy błędów i składni, której
+  powłoka QNX nie ma.
 
 ## Nowe w 1.0.3-beta1
 - **Android Auto: zmiana zegarów Sport ↔ Classic** przesuwa mapę na właściwe miejsce bez
@@ -145,7 +162,7 @@ Nowe poprawki niżej **nie były jeszcze testowane w aucie**. Jeśli chcesz tylk
   linijkach logu).
 - Aktualizacja z GEM z paczki bez M.I.B. zachowuje teksty MIBFlow w MMI zamiast się przerywać.
 
-Pełna historia: `MIBFLOW_1.0.3-beta1_CHANGELOG_PL.txt` w paczce.
+Pełna historia: `MIBFLOW_1.0.3-beta2_CHANGELOG_PL.txt` w paczce.
 
 ## Znane ograniczenia
 Patrz [README_PL](README_PL.md#znane-ograniczenia).

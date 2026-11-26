@@ -1972,7 +1972,40 @@ install)
 
     # Vehicle-test build: do not gate installation on a hard-coded release label.
     # The payload was checked against MIBFLOW_PAYLOAD.cksum before mutation (verify_payload) and every copy is compared after writing; variant naming is informational only.
-    echo "  runtime payload installed; release-label gate disabled for vehicle test"
+    echo "  runtime payload installed (checked against MIBFLOW_PAYLOAD.cksum before any change)"
+
+    # 1.0.3-beta1: references for the self-test (mibflow_selftest.sh; GEM -> Serwis -> Test instalacji).
+    # Read-only for the install: a failed write is only a warning, never a failed install.
+    # I = files this install wrote (the SI json and maneuver_render are left out: GEM switches change them),
+    # S = stock content from the backups, kept outside hooks so the check after uninstall still has it.
+    mf_ref=$HOOKS/mibflow_selftest.ref
+    if {
+        while IFS='|' read -r mf_k mf_st mf_p; do
+            case $mf_k in dio_current|runtime_*) ;; *) continue ;; esac
+            case $mf_p in */maneuver_render) continue ;; esac
+            if [ -e "$mf_p" ]; then echo "I $(unit_cksum "$mf_p") $mf_p"; fi
+        done < "$TX_DIR/manifest"
+        true
+    } > "$mf_ref.new" 2>/dev/null && mv -f "$mf_ref.new" "$mf_ref"; then
+        echo "  self-test record written"
+    else
+        rm -f "$mf_ref.new" 2>/dev/null
+        echo "  WARN: self-test record not written (the install itself is fine)"
+    fi
+    mf_sref=/mnt/app/root/mibflow_stock.ref
+    if {
+        for mf_p in $CFG $DIO $SI_BIN $AIRPLAY_LIB $MCD_BIN $MCD_CONF /mnt/system/etc/scripts/startncm.sh /mnt/system/etc/usblauncher_otg.lua; do
+            if [ -e "$mf_p.carplay-stock" ]; then echo "S $(unit_cksum "$mf_p.carplay-stock") $mf_p"; fi
+        done
+        for mf_p in /mnt/system/etc/pf.conf /mnt/system/etc/pf.ecm0.conf /mnt/system/etc/pf.mlan0.conf; do
+            if [ -e "$mf_p.mibflow-stock" ]; then echo "S $(unit_cksum "$mf_p.mibflow-stock") $mf_p"; fi
+        done
+        true
+    } > "$mf_sref.new" 2>/dev/null && mv -f "$mf_sref.new" "$mf_sref"; then
+        :
+    else
+        rm -f "$mf_sref.new" 2>/dev/null
+    fi
 
     tx_commit || { echo "FAILED: transaction commit"; exit 1; }
     mibflow_save_wait

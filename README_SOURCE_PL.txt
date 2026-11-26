@@ -1,6 +1,6 @@
-MIBFlow 1.0.3 beta1 - zrodla
+MIBFlow 1.0.3 beta2 - zrodla
 Baza: LuKa mib2q-carplay-rgi LuKa main 2026-11-11 (91e301df).
-MIBFLOW_1.0.3-beta1_vs_LuKa_91e301df.patch: cala roznica MIBFlow (Java + natywne) wzgledem tej bazy LuKi.
+MIBFLOW_1.0.3-beta2_vs_LuKa_91e301df.patch: cala roznica MIBFlow (Java + natywne) wzgledem tej bazy LuKi.
 release.py: jedyne miejsce z numerem wersji i baza LuKi.
 gem/gem_menu_table.py: jedyne miejsce, gdzie definiuje sie menu GEM (gem_menu.py je generuje).
 mibflow_classes/: dwie klasy stock (gestosc CarPlay) z MIBFlow 1.3.4, dolaczane do jara.

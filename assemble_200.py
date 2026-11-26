@@ -253,7 +253,8 @@ edit(G + "/run.sh", '        if [ -n "$CARD_ROOT" ] && [ -f "$CARD_ROOT/mod/inst
 edit(U, 'if [ ! -d /mnt/app/eso/hmi/lsd ] && [ -d /net/mmx/mnt/app/eso/hmi/lsd ]; then\n    exec on -f mmx /bin/sh "$D/custom.sh" "$@"\nfi\n',
      'if [ ! -d /mnt/app/eso/hmi/lsd ] && [ -d /net/mmx/mnt/app/eso/hmi/lsd ]; then\n    exec on -f mmx /bin/sh "$D/custom.sh" ${1+"$@"}\nfi\n'
      'MFL_UCARD=\nfor mfl_c in /fs/sda0 /fs/sdb0 /fs/usb0_0; do [ -d "$mfl_c" ] && { MFL_UCARD=$mfl_c; break; }; done\n'
-     + install_log.snippet('$MFL_UCARD', kind='uninstall', keep=False))
+     + install_log.snippet('$MFL_UCARD', kind='uninstall', keep=False)
+     + 'cp -f /mnt/app/root/mibflow_stock.ref /tmp/mibflow_stock.ref 2>/dev/null   # 1.0.3-beta1: for the self-test at the end\n')
 edit(G + "/actions/logging/custom.sh", "/mnt/app/root/hooks/libcarplay_hook.so /mnt/app/root/hooks/altscreen_render",
      "/mnt/app/root/hooks/libcarplay_hook_noaudio.so /mnt/app/root/hooks/libcarplay_hook_audio.so "
      "/mnt/app/root/hooks/libcarplay_apac.so /mnt/app/root/hooks/altscreen_render")
@@ -448,6 +449,16 @@ for _q in sorted(C.iterdir()):
 (C / "MIBFLOW_PAYLOAD.cksum").write_text("".join(_tab))
 
 # ---- 7. sums, STANDALONE, SOURCE -------------------------------------------------------------
+# 1.0.3-beta1 (tools/lint_qnx_sh.py, rule U1): every RCC -> MMX forward passes its arguments with
+# ${1+"$@"}.  A bare "$@" under set -u stops the QNX shell when the script got no arguments
+# (the 1.0.2-beta10..17 M.I.B. install bug); these copies only run on a manual RCC start.
+for _p in W.rglob("*.sh"):
+    _t = _p.read_text(errors="replace")
+    _n = _t.replace('exec on -f mmx /bin/sh "$D/custom.sh" "$@"', 'exec on -f mmx /bin/sh "$D/custom.sh" ${1+"$@"}')
+    if _n != _t:
+        _p.write_text(_n)
+        print("  forward ${1+\"$@\"}: %s" % _p.relative_to(W))
+
 SK = ("SHA256SUMS.txt", "MIBFLOW_SHA256SUMS.txt", "BUNDLE_SHA256SUMS.txt")
 def sums(root, skip):
     names = sorted(str(q.relative_to(root)) for q in root.rglob("*") if q.is_file() and q.name not in skip)

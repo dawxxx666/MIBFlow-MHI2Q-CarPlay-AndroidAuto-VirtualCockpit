@@ -185,7 +185,7 @@ check(': > /mnt/app/root/mibflow_quickmenu.on' in run and 'menu_style_red >/dev/
 _en = (G / 'mibflow-menu-en.txt').read_text()
 check('/mibflow_lang_pl.sh"' in _en and '/mibflow_lang_en.sh"' not in _en and (G / 'mibflow_lang_pl.sh').is_file(), '2.2.0: EN menu can switch back to Polish (bug before)')
 for _f in sorted(G.glob('*.sh')):
-    check(_f.name in ('run.sh', 'lsd.sh', 'mibflow_pf_status.sh') or ('/' + _f.name + '"') in esd or ('/' + _f.name + '"') in _en, '2.2.0: no unused GEM wrapper ' + _f.name)
+    check(_f.name in ('run.sh', 'lsd.sh', 'mibflow_pf_status.sh', 'mibflow_selftest.sh') or ('/' + _f.name + '"') in esd or ('/' + _f.name + '"') in _en, '2.2.0: no unused GEM wrapper ' + _f.name)
 c2, s2 = ck(C / 'maneuver_render.red')
 check(('remove_if_ours /mnt/app/root/hooks/maneuver_render %d %d' % (c2, s2)) in un, 'uninstall knows the active red program')
 check('mibflow_vc_status.sh" save' in (C / 'carplay_monitor.sh').read_text(), 'black box saves the VC summary')

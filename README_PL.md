@@ -1,11 +1,11 @@
 # MIBFlow
 
 ## Audi MIB2/MHI2Q – CarPlay i Android Auto na Virtual Cockpit
-### Google Maps, Waze i strzałki nawigacji na zegarach i HUD – MIBFlow 1.0.3 beta1 [P5092 / P5152 / MU1329]
+### Google Maps, Waze i strzałki nawigacji na zegarach i HUD – MIBFlow 1.0.3 beta2 [P5092 / P5152 / MU1329]
 
 🇬🇧 [English version: README.md](README.md)
 
-> **Wersja: MIBFlow 1.0.3 beta1.** Przygotowane i sprawdzone na Audi A4 Allroad B9 (2017)
+> **Wersja: MIBFlow 1.0.3 beta2.** Przygotowane i sprawdzone na Audi A4 Allroad B9 (2017)
 > z MHI2Q_ER_AUG22_P5092 / MU1329 (Virtual Cockpit + HUD) – jeżdżę na tym codziennie.
 > Inne wersje oprogramowania nie są obsługiwane ani sprawdzane. Instalujesz na własną
 > odpowiedzialność – przeczytaj *Ważne* i *Bezpieczeństwo*.
