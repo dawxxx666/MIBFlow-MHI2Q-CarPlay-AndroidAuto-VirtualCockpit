@@ -1,0 +1,15 @@
+MIBFlow 1.0 beta2 (P5092 / MU1329) - 2026-11-14
+Poprawki po audytach paczek publicznych 1.0 beta1. Dzialanie w aucie bez zmian wzgledem 1.0 beta1 / 2.7.2,
+poza logami w instalacji publicznej (ponizej).
+
+- Logi: instalacja z paczki PUBLICZNEJ (GitHub) zapisuje znacznik i "Zapisz komplet logow na SD" nie kopiuje
+  wtedy plikow fabrycznych (libairplay.so, gal, libautoreceiver.so) ani zrzutow pamieci (zostaje ich lista
+  z suma i rozmiarem). Instalacja prywatna: bez zmian (pelna diagnostyka).
+- README PL/EN: uczciwy stan bety (zmiany nie przeszly jeszcze testow w aucie), ostrzezenie, zeby nie wrzucac
+  publicznie calego folderu logow, rozdzielone "budowanie komponentow" i "skladanie paczki", sekcja
+  "Znane ograniczenia", motyw AA (zmiana = restart sesji), rozmiar/uklad jako eksperyment.
+- Opisy w paczce (README_INSTALL_UPDATE PL/EN) zgodne z obecnym menu (wczesniej: "Android Auto nie jest
+  czescia wydania" - nieaktualne).
+- Licencje: teksty Apache-2.0 (OSGi) i BSD-3 (ASM), pisemna oferta zrodel FFmpeg (LGPL-2.1 par. 6).
+- Zrodla publiczne: czcionki zegarow wracaja (decyzja wlasciciela), wiec test Quick Menu przechodzi z samego
+  repozytorium; bez __pycache__, z .gitignore; skladanie nie korzysta juz z bezwzglednej sciezki autora do mibflow_slot.c.

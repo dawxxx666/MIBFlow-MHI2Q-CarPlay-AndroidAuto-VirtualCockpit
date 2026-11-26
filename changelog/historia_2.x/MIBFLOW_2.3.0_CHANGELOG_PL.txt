@@ -1,0 +1,19 @@
+MIBFlow 2.3.0 (2026-11-12) - baza LuKa 11.11 (91e301df) + Android Auto etap 1 (kamgurgul/mib2q-carplay 1.5)
+
+Nowe: Android Auto na zegarach i HUD (etap 1, tylko Java + skrypt startowy, bez zmian natywnych):
+- Strzalki, odleglosc, tekst trasy (Google Maps / Waze) w Virtual Cockpit i na HUD,
+  okladki z Android Auto na ekranie mediow zegarow.
+- Kod: kamgurgul/mib2q-carplay (GPL-3.0, na bazie wasimlhr/mib2q-android-auto-cluster),
+  wpiety do tej wersji. Sprawdzony przez autora w Audi A5 F5 (P5152); u nas NIE w aucie.
+- Domyslnie WYLACZONE. Wlaczenie: GEM > Android Auto MIBFlow > WL., pelny restart MMI,
+  potem podlacz telefon z Androidem. Wylaczenie: ten sam ekran > WYL. (fabryczny AA).
+- Instalator zmienia dziecko "gal" w smartphone_integrator.json na maly skrypt aa_startup.sh,
+  ktory ZAWSZE konczy sie fabrycznym gal. Przy wylaczonym AA nie robi nic wiecej.
+  Odinstalowanie przywraca fabryczny plik.
+- Czego NIE ma jeszcze: mapa telefonu na zegarach (etap 2), pasy ruchu i szczegoly trasy
+  (potrzebuja hooka w gal), Quick Menu w AA (etap 3). Zoom mapy w AA jest niemozliwy.
+- Pliki natywne bez zmian wzgledem 2.2.6 (nie trzeba nowej kompilacji).
+
+Zawiera wszystko z 2.2.6 (LuKa: audio float32, RGD 0x5201/2/4).
+
+W aucie: NIE sprawdzone.

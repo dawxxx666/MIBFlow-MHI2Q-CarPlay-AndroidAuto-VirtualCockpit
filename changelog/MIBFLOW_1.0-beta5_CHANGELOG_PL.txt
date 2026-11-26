@@ -1,0 +1,32 @@
+MIBFlow 1.0 beta5 (P5092 / MU1329) - 2026-11-16
+Etap porzadkowania bazowej wersji, po tescie beta4 w aucie (logi 045-047). Wymaga nowego budowania natywnego.
+
+Wyrzucone (nie dzialalo albo bylo bezuzyteczne):
+- Dodatki testowe na plakietce CarPlay: kompas i limit predkosci. W aucie nic sie nie pojawialo (ani w GEM, ani w
+  Quick Menu). Usuniete z GEM, z Quick Menu i z kodu (hook nie dopisuje juz showSpeedLimit/showCompass do adresu plakietki).
+  Pomysl i wyglad pozycji "Dodatki" zapisane w pliku pomyslow na przyszlosc.
+- "Wiecej mapy +40%": w aucie zawieszalo caly obraz (brak obrazu na VC, dekoder nie startowal przy klatce 2016x758).
+  Maksimum to +33%. Jesli w pamieci auta zostal stary znacznik 140, jest traktowany jak 100% (bezpiecznie).
+  Znika tez bezpiecznik "pending/bad", ktory byl potrzebny tylko dla 40%.
+- Strefa mapy "duzo nizej 80 px" (CarPlay i Android Auto): w aucie dzialalo tylko 48 px. Zamiast 80 jest 32 px.
+  Poziomy: standard / 48 px / 32 px (CarPlay: znaczniki mibflow_safe_low.on i mibflow_safe_lower.on; AA: marginesy 145/128 i 129/144).
+- WSZYSTKIE ekrany ladowania ("Ekran ladowania MIBFlow", styl LuKi z jablkiem) razem z plikami: grafika, shader,
+  skrypty GEM, znaczniki. Podczas oczekiwania jest czarna klatka (gotowosc renderera dla Javy bez zmian).
+  Stare znaczniki z poprzednich wersji sa czyszczone przy instalacji.
+- Drugi manewr (test): usuniety z GEM i z kodu Javy.
+
+Zmienione:
+- Quick Menu, pozycja "DODATKI" (CarPlay): teraz "powiekszenie mapy" - STANDARD albo MAPA +33%. Zmiana restartuje sesje
+  CarPlay (to samo co GEM > Testowe). W GEM zostaje wiecej poziomow: +15 / +25 / +33%.
+- U celu (rgi_far) zostaje w ustawieniach CarPlay (jedyna z tych opcji, ktora dzialala; sens na razie niewielki,
+  wroci do znaczenia, jesli kiedys uda sie schowac fabryczny pasek na dole).
+
+Z logow beta4 (045-047):
+- 045 i 047: czyste, bez crashy i bez rdzeni.
+- 046: +40% - dekoder nie startuje przy 2016x758 ("decoder start FAILED", _WaitState TIMEOUT, petla reconnectow, rdzenie).
+  Przyczyna potwierdzona, dlatego poziom usuniety.
+- "VC arrows still hidden 2 s after Fct44=false (stage=popup)": zapisane jako obserwacja diagnostyczna, bez zmiany zachowania.
+
+Z beta4 (juz w tym wydaniu, lokalne commity):
+- Apple Maps: warianty nazwy zrodla liczone jako jedno zrodlo nawigacji (idea: tomasz-twardzicki, LiveModel.sameSource).
+- Android Auto: gestosc obrazu na MMI przez maly patch w stockowej klasie AndroidAuto2DSIManager (profile 202x95 ... 280x131 mm).

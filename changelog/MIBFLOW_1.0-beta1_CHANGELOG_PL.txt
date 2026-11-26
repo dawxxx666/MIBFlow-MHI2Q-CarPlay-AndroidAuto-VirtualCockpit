@@ -1,0 +1,19 @@
+MIBFlow 1.0 beta1 (P5092 / MU1329) - 2026-11-14
+NUMERACJA OD NOWA: "MIBFlow 1.0 betaN" az do wydania bazowego, potem "MIBFlow 1.0", 1.0.1 ...
+Historia poprzednich wersji (MIBFlow 2.0.0 - 2.7.2) jest w paczce SOURCE: changelog/historia_2.x/.
+
+ZAWARTOSC = MIBFlow 2.7.2 po drugim audycie (WITH_MIB 10c138c8) + porzadki:
+- nazwa wersji wszedzie "MIBFlow 1.0 beta1" (GEM, plik VERSION, logi Javy, nazwy paczek);
+  pliki natywne (hooki, renderery) nadal z budowy 2.7.2 - ich etykieta zmieni sie przy nastepnej budowie w Dockerze;
+- testy: kontrakt paczki wypisuje pominiete kontrole (SKIPPED), test Quick Menu buduje sie na GCC 14 (-no-pie);
+- od tej wersji powstaja rownolegle paczki PUBLICZNE (GitHub): bez M.I.B., AmbientFX i plikow Audi/Harman
+  (szczegoly: README i NOTICE w paczce publicznej).
+
+FUNKCJE (stan na 1.0 beta1)
+- CarPlay na Virtual Cockpit (LuKa): mapa, strzalki VC + HUD, karty, Quick Menu (dluga rolka), motyw AUTO/DZIEN/NOC.
+- Android Auto na Virtual Cockpit (wasimlhr / kamgurgul): mapa, strzalki, Quick Menu z motywem, rozmiarem i ukladem,
+  jasna mapa w dzien (bezpiecznik "zawsze ciemna"), ponowne laczenie bez odpinania.
+- GEM "MIBFlow": ustawienia CarPlay, Android Auto, ekran i dzwiek, Testowe (wiecej mapy, rozmiar fizyczny,
+  drugi manewr, uklad mapy), Serwis (logi, diagnostyka VC).
+
+NIESPRAWDZONE W AUCIE: zmiany z 2.7.1/2.7.2 (motyw, Quick Menu AA, ponowne laczenie, uklad mapy) - test w toku.

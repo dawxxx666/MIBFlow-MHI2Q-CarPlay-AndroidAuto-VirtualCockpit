@@ -1,0 +1,42 @@
+MIBFlow 2.0.2 (P5092 / MU1329) - poprawki po drugim audycie (2.0.1)
+====================================================================
+
+Zastepuje 2.0.1 (mozna ja pominac). Bez nowych funkcji - nowe Quick Menu
+z wyborem wygladu w GEM i nowy ekran ladowania przyjda w 2.0.3.
+
+1. Ponowna instalacja nie "przywlaszcza" cudzych zmian
+   2.0.1 przy reinstalacji zapisywal jako swoj kazdy plik z kopia .carplay-stock.
+   Teraz plik jest zapisany jako MIBFlow TYLKO gdy jest dokladnie tym, co daje
+   poprawka MIBFlow nalozona na oryginal (albo nie zmienil sie od poprzedniego
+   zapisu MIBFlow). Plik zmieniony przez inny mod/aktualizacje - nawet przed
+   reinstalacja - nie jest zapisany; instalator to wypisuje ("NOTE ..."),
+   a deinstalacja zostawi go w spokoju.
+   Pewnosc: wysoka (piaskownica: instalacja -> obca zmiana -> reinstalacja -> deinstalacja).
+
+2. Deinstalacja przywraca pliki w dwoch krokach
+   Najpierw przygotowuje i sprawdza kopie WSZYSTKICH plikow do przywrocenia (nic
+   jeszcze nie zmienia); dopiero gdy wszystkie sa dobre, podmienia je naraz.
+   Blad w pierwszym kroku = nic nie zmienione. (Opis 2.0.1 "nie konczy sie
+   polowicznie" byl za mocny - teraz jest blizej prawdy, choc sama podmiana
+   kilku plikow nadal nie jest jedna operacja.)
+
+3. Po ponownym podlaczeniu telefonu nie wroci stara klatka mapy
+   Po wyjeciu kabla zostaje ostatnia klatka (do powrotu mapy Audi), ale przy
+   NOWYM polaczeniu renderer najpierw pokazuje czarny ekran, a dopiero potem
+   nowy obraz z telefonu. Pewnosc: srednio-wysoka (test w aucie: wyjmij kabel ->
+   czy wraca mapa Audi; wloz -> czy nie mignie stara mapa).
+
+4. Quick Menu: okno 1,5 s po zamknieciu menu jest przypiete do sesji
+   Nie przechodzi na nowe polaczenie, jest kasowane przy rozlaczeniu i odporne
+   na przestawienie zegara MMI (GPS). Pewnosc: wysoka (testy Java 23/23).
+
+5. "Wskazowki tylko na HUD" mowi wprost, ze wymagaja wlaczonego
+   "Route Guidance" w MMI > Ustawienia CarPlay (GEM nie moze go przestawic);
+   status GEM pokazuje oba ustawienia.
+
+KOLEJNOSC TESTU W AUCIE (bez zmian; Audio LuKa WYL. do kroku 4)
+1. Mapa CarPlay na VC; kilka razy wyjmij/wloz kabel: po wyjeciu ostatnia klatka,
+   potem mapa Audi; po wlozeniu bez starej klatki.
+2. Strzalki WL./WYL. z MMI > Ustawienia CarPlay.
+3. Quick Menu (GEM: wlacz) - strzalki WYL. z menu: czy mignie strzalka Audi?
+4. Na koncu Audio LuKa WL. + restart MMI.

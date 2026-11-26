@@ -1,0 +1,16 @@
+MIBFlow 2.6.1 BETA (P5092 / MU1329) - 2026-11-13
+Poprawki po audycie 9 (drugi model) do 2.6.0. Nowa budowa plikow natywnych. WSZYSTKO W AUCIE NIESPRAWDZONE.
+
+- Dekoder AA: zegar oczekiwania zapisany W KAZDYM dekoderze i ustawiany jawnie przy kazdym utworzeniu
+  (wczesniej po nieudanym ustawieniu zegara kolejny dekoder mogl miec rozne zegary: warunek i termin).
+  Sprawdzane sa tez wyniki inicjalizacji atrybutu i warunku.
+- Quick Menu: limit czekania 500 ms liczony zegarem monotonicznym (nanoTime), nie czasem scianowym.
+  Log mowi teraz "menu plane 98 not yet hidden" - to znaczy, ze warstwa 98 jeszcze nie zostala schowana.
+- UWAGA (znane ryzyko, do sprawdzenia w aucie): menu i strzalki uzywaja tej samej warstwy 98. Podczas krotkiego
+  oczekiwania renderer moze juz rysowac strzalke przy jeszcze menu-owym polozeniu warstwy (chwilowo przycieta/przesunieta
+  strzalka). Frame-ready to gotowa klatka, nie dowod poprawnej geometrii. W aucie sprawdzic osobno: zamkniecie bez
+  zmiany ustawien, wylaczenie strzalek, wlaczenie strzalek, zmiana mapy Telefon/Audi.
+- Testy: wynik zbiorczy pokazuje osobno liczbe PASS, FAIL i pliki testow, ktore cos POMINELY (SKIP). Test zrodel
+  (test_hwsrc_fix) szuka zrodel w calym drzewie paczki i przed wydaniem MUSI sie wykonac na prawdziwych zrodlach
+  (pominiecie = blad wydania). Uwaga: test sprawdza TEKST zrodla, nie wykonanie kodu OMX na QNX.
+- Reszta jak w 2.6.0.

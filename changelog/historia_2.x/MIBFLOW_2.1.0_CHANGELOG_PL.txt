@@ -1,0 +1,56 @@
+MIBFlow 2.1.0 (P5092 / MU1329) - po tescie w aucie 2026-10-31
+=============================================================
+
+Zawiera wszystko z 2.0.9. Najwazniejsze: diagnostyka wreszcie dziala w aucie,
+nowe czerwone Quick Menu (domyslne, 5 opcji), uklad CarPlay na zegarach wycentrowany.
+
+1. NAPRAWA: pliki diagnostyczne nie powstawaly w aucie (od 2.0.3!)
+   Pamiec tymczasowa MMI (/tmp = /dev/shmem) nie obsluguje "zmiany nazwy pliku", a tak
+   je zapisywalem - dlatego "Diagnostyka obrazu VC" pokazywala same kreski, a pomiar
+   wylaczenia strzalek nie mial szans zadzialac. Teraz zapis bezposredni, gdy zmiana nazwy
+   sie nie uda (Java i programy natywne). Testy na komputerze tego nie lapaly (tam dziala).
+   Pewnosc: wysoka (potwierdza to tez dokumentacja LuKi).
+
+2. Czerwone Quick Menu - domyslne, 5 opcji, przewijane
+   MAPA VC / STRZALKI / PLAKIETKI / UKLAD / GDY DALEKO. Widac 3, reszta przewija sie rolka
+   (czerwony pasek po prawej pokazuje pozycje). Napis MIBFlow mniejszy i wysrodkowany
+   miedzy gorna krawedzia a linia. Wszystkie opcje dzialaja od razu, bez restartu.
+   OBECNE menu z 1.3.4 nadal do wyboru w GEM (ma 3 opcje).
+
+3. "UKLAD" = gdzie Apple Maps stawia plakietke z manewrem (lewo / gora / prawo)
+   To ustawienie LuKi nie przesuwa samej mapy - mapa ustawia auto tak, by plakietka go
+   nie zaslaniala. Prawa plakietka = auto przesuniete w lewo (to, co widziales).
+   Domyslnie teraz plakietka U GORY (auto na srodku). Zmiana: Quick Menu, GEM (Mapy MIBFlow)
+   albo MMI > Ustawienia CarPlay.
+
+4. "GDY DALEKO": gdy manewr jest daleko, pokazuj DROGE (strzalka prosto) zamiast np.
+   ronda za 8 km. Domyslnie DROGA. Zmiana: Quick Menu, GEM (Nawigacja MIBFlow), MMI.
+
+5. Plakietki tylko w pelnym ekranie
+   Po View (mniejszy widok) karty telefonu znikaja, po powrocie do pelnego ekranu wracaja
+   wg Twojego wyboru. Wczesniej zmiana widoku nie odswiezala tego od razu.
+
+6. Touchpad: gesty WLACZONE (jednorazowo usuniety stary znacznik "WYL." z 1.x).
+
+7. Diagnostyka: powiekszanie rolka zmienia tez ukryta mape Audi
+   Rolka trafia do CarPlay i NIE jest przekazywana mapie Audi - wiec skale zmienia cos
+   innego. 2.1.0 zapisuje w logu (MIBFlowAudiZoom), co zmienia skale ukrytej mapy Audi
+   w czasie CarPlay - po nastepnym tescie bede wiedzial, co zablokowac.
+
+8. Nadal w badaniu: ramka zegarow w trybie "tylko HUD" (okno rysuja same zegary, bo
+   strzalki dla HUD ida ta sama droga) i miganie strzalek Audi przy przelaczaniu map.
+
+Po instalacji wymagany pelny restart MMI (nowy program strzalek/menu).
+
+TEST W AUCIE
+1. Po podlaczeniu: mapa od razu? GEM > "Diagnostyka obrazu VC" - teraz powinny byc dane
+   (nie kreski) i werdykt "OK ...". Zdjecie.
+2. Quick Menu (przytrzymanie rolki): 5 opcji, przewijanie rolka, kazda opcja dziala.
+   UKLAD: lewo/gora/prawo - czy auto przesuwa sie zgodnie z plakietka?
+3. View -> mniejszy widok: plakietki znikaja? Powrot: wracaja?
+4. Prowadzenie do celu daleko: GDY DALEKO = DROGA -> strzalka prosto, rondo dopiero blizej.
+5. Touchpad w CarPlay dziala?
+6. Powiekszanie rolka kilka razy, potem odlacz telefon - czy mapa Audi zmieniona?
+7. Test ramki (jak w 2.0.9: A-D, opcja TEST WYL./WL.) - teraz punkt 10 diagnostyki
+   pokaze zmierzone czasy.
+Na koniec GEM > logi.

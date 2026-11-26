@@ -1,0 +1,42 @@
+MIBFlow 2.6.0 BETA (P5092 / MU1329) - 2026-11-13
+Baza: LuKa main 2026-11-11 (91e301df) + warstwa MIBFlow + Android Auto (kod kamgurgul, GPL-3.0).
+Nowa budowa plikow natywnych (renderer AA, renderer menu). WSZYSTKO PONIZEJ JEST W AUCIE NIESPRAWDZONE.
+
+NAPRAWA BLEDU RENDERERA ANDROID AUTO (z audytu 8)
+- Po zakonczeniu sesji renderer AA zamykal dekoder sprzetowy, czytajac wskaznik, ktory byl juz wyzerowany
+  (a->src = NULL). Skutek: mozliwy zrzut awarii renderera i jego ponowny start. Teraz dekoder ma wlasny
+  wskaznik wlasciciela (hw_src), wazny az do jego zniszczenia. Potwierdzone w kodzie; na QNX nie odtworzone.
+- Z Kamgurgula (pomysl z commitu 46ae6ff, nasz wlasny kod): oczekiwania dekodera AA na zegarze monotonicznym
+  (skok zegara GPS/RTC nie psuje limitow czasu); heartbeat renderera AA niesie licznik "seq", a AaRendererWatch ocenia
+  zywotnosc po zmianie licznika na zegarze monotonicznym (stary renderer bez licznika: jak dotad po czasie pliku).
+- Zostalo do przeniesienia z Kamgurgula (osobne wydanie): poprawione obszary mapy AA (Sport, UiConfig), diagnostyka dekodera.
+
+ZRZUTY AWARII (core)
+- Porownanie 11 zestawow logow (024 ... 034, w tym 2.5.0 i 2.5.1): lista 13 zrzutow ma identyczne sumy CRC i rozmiary.
+  Zegar jednostki pokazuje rok 1970, wiec daty nic nie mowia, ale brak nowych/zmienionych plikow znaczy:
+  nowe wersje nie tworza nowych zrzutow. Zrzuty sa stare (sprzed 024). To nie dowod, ze AA nie zawiesza - AA nie byl jeszcze testowany.
+
+MIGNIECIE PRZY ZAMYKANIU QUICK MENU (proba naprawy)
+- Przyczyna z logow 034: po zamknieciu menu Java najpierw chowala warstwe i przywracala fabryczne warstwy,
+  a dopiero potem renderer rysowal strzalki (ok. 320 ms bez potwierdzonego obrazu).
+- Teraz: renderer wraca do strzalek NAJPIERW, menu jest zdejmowane po sygnale "klatka gotowa"
+  (czekanie max 500 ms, tylko gdy strzalki byly widoczne przy otwarciu). Bariera przed starym "frame-ready" zostaje.
+- W logu pojawi sie linia "close: renderer frame ready/NOT ready after N ms (menu still up)".
+- Kryterium w aucie: 5 przelaczen opcji bez mignieca. Jesli nadal miga - prosze o logi.
+
+PLAKIETKA PO ZMIANIE WIDOKU
+- Krotszy "nudge": 220 ms (bylo 400), ponowne wyswietlenie po 500 ms (bylo 650). To strojenie obejscia,
+  nie naprawa; pusta pierwsza plakietka (rysuje ja iPhone) - BEZ ZMIAN i bez obejscia.
+
+QUICK MENU DLA ANDROID AUTO (NOWE, NIESPRAWDZONE)
+- Dluga rolka (jak przy CarPlay) otwiera menu na zegarach. Dwa wiersze: mapa Telefon <-> Audi, strzalki VC+HUD.
+  Plakietki, pozycja i dalekie manewry to rzeczy iPhone'a - w AA ich nie ma.
+- Wymaga renderera "red" (klasyczny rysuje 3 wiersze - wtedy menu AA sie nie otwiera).
+- Wylacznik: GEM > Android Auto > "Menu AA (dluga rolka): WYL." (znacznik /mnt/app/root/mibflow_aa_quickmenu.off,
+  znika przy odinstalowaniu). STAN Android Auto pokazuje "AA Quick Menu: ON/OFF".
+- Nieznane: czy AA nie uzywa lewej rolki do czegos swojego.
+
+NIE ZROBIONE
+- Ustawienia MIBFlow w zwyklym MMI pod wlasna nazwa, ekran powitalny, MIBFlow Sync.
+
+Reszta bez zmian (zapora ekranu mibflow_slot, AA domyslnie wlaczone, tryb bezpieczny AA) - patrz 2.5.1 i 2.5.2.

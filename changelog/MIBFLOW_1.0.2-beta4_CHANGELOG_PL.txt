@@ -1,0 +1,14 @@
+MIBFlow 1.0.2-beta4 – wersja testowa
+
+Nowe
+- Android Auto: krótkie naciśnięcie przycisku Voice na kierownicy może uruchamiać Asystenta
+  Google (jak opcja Siri dla CarPlay). GEM → MIBFlow → Sterowanie →
+  „Krótki Voice uruchamia Asystenta Google (AA): WŁ./WYŁ.” Domyślnie WYŁ. (krótkie = asystent
+  Audi, długie = Asystent Google, jak fabrycznie). Działa od razu, bez restartu MMI.
+  Gdy Asystent Google już słucha, krótkie naciśnięcie go zamyka.
+  „Przywróć ustawienia zalecane” i odinstalowanie wyłączają tę opcję.
+  Strona „STAN: co jest włączone” pokazuje jej stan.
+
+Plus wszystko z 1.0.2-beta3 (okno mapy AA w widoku Sport), 1.0.2-beta2 (motyw bez ponownego
+łączenia Android Auto) i 1.0.2-beta1 (test „Mapa na VC: DALEJ / BLIŻEJ”).
+Pliki natywne bez zmian (te same co w 1.0.2-beta3) – nic nie trzeba budować na Macu.

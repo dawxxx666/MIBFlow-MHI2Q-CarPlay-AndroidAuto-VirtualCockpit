@@ -1,0 +1,42 @@
+MIBFlow 2.0.3 (P5092 / MU1329)
+==============================
+
+Zawiera wszystkie poprawki 2.0.2 (opis: MIBFLOW_2.0.2_CHANGELOG_PL.txt) oraz:
+
+1. Nowe Quick Menu (czerwone) - DO WYBORU w GEM
+   GEM > Sterowanie MIBFlow > "Wyglad Quick Menu: CZERWONY (nowy)" / "OBECNY".
+   Domyslnie OBECNY (dokladnie ten sam program co w 1.3.4/2.0.x). Zmiana dziala
+   po pelnym restarcie MMI. Dwa warianty czerwonego menu, wybierane samoczynnie:
+   - w ramce Audi (gdy trasa aktywna i zegary pokazuja okienko) - menu wypelnia ramke,
+   - bez ramki (sama mapa) - wlasny ciemny panel z obramowaniem i scietym rogiem.
+   Wszystkie napisy sa gotowymi obrazkami co do piksela (krój Audi), MMI nie rysuje fontow.
+   UWAGA: ten sam program rysuje tez strzalki na VC. "CZERWONY" = aktualny program
+   strzalek LuKi 10-29 + nowe menu; "OBECNY" = program z 1.3.4.
+   Pewnosc: srednia - sklad menu sprawdzony na komputerze piksel w piksel z projektem,
+   ale rysowanie na zegarach i strzalki z nowego programu trzeba sprawdzic w aucie.
+
+2. Ekran ladowania - wybor: MIBFlow (czerwony) / LuKa (jablko) / WYL.
+   GEM > Mapy MIBFlow. Domyslnie WYL. (czarny). MIBFlow = animowana nocna droga
+   w czerwieni, dopasowana do pelnego ekranu i malego okna (Sport/Klasyczny), PL/EN.
+   Pewnosc: srednio-wysoka (ten sam kod rysuje podglad, ktory widziales; gdyby sie
+   nie uruchomil, renderer sam wraca do ekranu LuKi).
+
+3. Lepsze logi
+   - GEM > Serwis > "Diagnostyka obrazu VC (podsumowanie)": jedna strona -
+     sesja telefonu, co VC ma pokazac i co pokazuje, ile klatek przyszlo z telefonu,
+     czy czeka na pelna klatke (IDR), polaczenie z rendererem, co renderer wyswietla,
+     procesy, i WERDYKT - gdzie stoi obraz. Zapisywana tez co minute do
+     /mnt/app/root/mibflow_logs/vc_status.txt (czarna skrzynka).
+   - "Pokaz stan audio": podsumowanie w 5 punktach + werdykt - ustawienie, FAKTYCZNIE
+     zaladowany hook (sprawdzany w dio_manager), sterownik, UpMix/Spatial, blokada.
+   - "Zapisz komplet logow na SD" dolacza oba podsumowania.
+   Pewnosc: wysoka dla zapisu; tresc zalezy od tego, co pokaze auto.
+
+KOLEJNOSC TESTU W AUCIE (Audio LuKa WYL. do kroku 5)
+1. Mapa CarPlay + kilka razy wyjmij/wloz kabel (ostatnia klatka -> mapa Audi;
+   po wlozeniu bez starej klatki). Po tescie: "Diagnostyka obrazu VC".
+2. Strzalki WL./WYL. z MMI > Ustawienia CarPlay.
+3. Quick Menu OBECNE (GEM: Quick Menu WL.) - strzalki WYL. z menu.
+4. Quick Menu CZERWONE (GEM: wyglad CZERWONY, restart MMI) - menu z trasa i bez,
+   strzalki w trakcie trasy wygladaja normalnie?
+5. Ekran ladowania MIBFlow (GEM), potem Audio LuKa WL. + restart MMI.

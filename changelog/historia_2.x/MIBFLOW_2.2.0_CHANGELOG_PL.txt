@@ -1,0 +1,28 @@
+MIBFlow 2.2.0 "porzadki" (2026-11-10) - baza LuKa 10.11 (219bf3ae), funkcje jak w 2.1.9
+
+Cel: wersja stabilna. Zadnych nowych funkcji. Zmiany w dzialaniu tylko tam, gdzie zdecydowal wlasciciel.
+
+Menu GEM (decyzje wlasciciela):
+- Usuniete: stare tryby Quick Menu (klasyczny Telefon <-> Audi, wyglad z 1.3.4), karty UKRYTE/WIDOCZNE
+  (zostaja w MMI > Ustawienia CarPlay i w Quick Menu), eksport lsd.jxe, "Po View: bez odswiezania",
+  "Mapa bez kart" warianty B i C (C = A od bazy LuKa 10.11).
+- Lewa rolka zawsze otwiera czerwone Quick Menu (instalator ustawia to przy kazdej instalacji).
+- Gestosc glownego ekranu (10 opcji), touchpad, test "strzalki znikaja od razu" - bez zmian.
+
+Naprawione bledy:
+- Przytrzymanie rolki: trzy opcje (0,35 s / 0,5 s / fabryczne ~0,8 s) w jednym miejscu. Wczesniej
+  po wyborze "fabryczne" nie dalo sie wrocic, a opis "0,5 s" ustawial 0,35 s.
+- Menu GEM po angielsku nie mialo opcji powrotu na polski.
+- Paczki podawaly zla baze LuKi (11-04 zamiast 10-11); zrodla zawieraly latke liczona od zlej bazy.
+
+Diagnostyka:
+- Przy kazdym polaczeniu telefonu jedna linia w logu "MIBFlow diag: release=...; phys=...; ..."
+  ze wszystkimi ustawieniami MIBFlow dla zegarow. Zawsze zapisywana (wczesniej takie linie ginely).
+
+Pod maska (bez wplywu na dzialanie):
+- Menu GEM generowane z jednej tabeli (koniec bledow jak w 2.1.6), numer wersji w jednym pliku,
+  jeden skrypt wydania, kod MIBFlow wyniesiony z pliku LuKi (mniej konfliktow przy aktualizacjach).
+- Usunietych 85 nieuzywanych skryptow menu.
+
+Testy na komputerze: paczka, piaskownica instalacji (instalacja, aktualizacja, odinstalowanie),
+testy mapy na zegarach i nowej linii diagnostycznej - PASS. W aucie: NIE sprawdzone.

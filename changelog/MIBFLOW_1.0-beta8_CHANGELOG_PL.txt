@@ -1,0 +1,20 @@
+MIBFlow 1.0 beta8 (P5092 / MU1329) - 2026-11-16
+Kandydat na wydanie bazowe 1.0. Zawiera wszystko z beta7 + telemetrie obrazu Android Auto na zegarach.
+Wymaga nowego budowania natywnego (zmiana w hooku AA). Instalator jak w beta7.
+
+Nowe:
+- Android Auto, mapa na zegarach: hook liczy, ile razy obraz musial czekac na klatke kluczowa z telefonu
+  (telefon wysyla ja tylko co 1-2 minuty). Co 10 s, tylko gdy cos sie dzieje, linia "tee.stats" w logu hooka AA:
+  waiting_for_idr (ile razy strumien stracil ciagla klatek), wait_duration_ms i wait_max_ms (laczny i najdluzszy
+  czas czekania), waiting_now_ms (czeka teraz), keyframe_evicted (klatka kluczowa wyrzucona z bufora),
+  resumes (udane wznowienia), client_skips (renderer nie nadazyl i przeskoczyl).
+  Ten sam stan w /tmp/aa_tee_stats; "Zapisz komplet logow na SD" kopiuje go jako aa_tee_stats.txt.
+- To tylko obserwacja: nic nie zmienia w dzialaniu obrazu. Na podstawie tych liczb zdecydujemy, czy potrzebne
+  jest odzyskiwanie klatki kluczowej (pomysl Kamgurgula, opcjonalne).
+
+Z beta6/beta7 (bez zmian):
+- Porzadki w menu GEM (Serwis, Testowe, nazwy "5.1 Luka"), opcja Altscreen (drugi ekran / poprzednia metoda),
+  reset testow i profil zalecany czyszcza wszystko, wycofane znaczniki ignorowane, twardszy instalator
+  (manifest, odtworzenie menu GEM po zaniku zasilania, NavActiveIgnore w snapshocie).
+
+Wersja natywna: 1.0-beta8.

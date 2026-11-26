@@ -1,0 +1,17 @@
+MIBFlow 2.6.6 BETA (P5092 / MU1329) - 2026-11-14
+Zmiana w Javie (Quick Menu) i testy. Pliki natywne z 2.6.1.
+
+Z AUTA (2.6.5, logi 036, wg uzytkownika "wszystko dziala"): bez NoSuchMethodError, bez nowych core
+(13 jak w 035), 8 zamkniec menu z nowa klatka strzalek po 14-292 ms, mapa VC: 63 klatki/4 s.
+UWAGA: w logu 036 widac tylko "[AA] attached" - sesji Android Auto w tym zapisie nie ma, AA nadal nietestowany.
+
+ZMIANA (zyczenie uzytkownika)
+- Quick Menu z ramka ze strzalkami (prowadzenie aktywne): czarna ramka zostaje POD menu i po zamknieciu przez ok.
+  0,3 s (do nowej klatki strzalek) widac czern, a nie przezroczystosc. Bez ramki (brak nawigacji) menu
+  otwiera sie i zamyka jak dotad. Decyzja zapada przy otwarciu menu.
+- Test: 8 -> 12 kontroli (menu otwarte z ramka: tlo zostaje; bez ramki: ukryte jak przedtem).
+
+NIESPRAWDZONE W AUCIE
+- Wyglad tego zamkniecia (czarne pole zamiast przezroczystosci) - pierwszy raz w tej wersji.
+- Czy czarne tlo pod otwartym menu jest niewidoczne (menu ma ten sam rozmiar 210x153 co tlo).
+- Android Auto w calosci.

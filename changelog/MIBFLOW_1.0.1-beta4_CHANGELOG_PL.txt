@@ -1,0 +1,65 @@
+MIBFlow 1.0.1-beta4 – zmiany od 1.0 (wersja testowa; zastępuje beta1–beta3)
+
+Nowe
+- Log instalacji na karcie SD. Każda instalacja i aktualizacja (M.I.B. → Run Custom Script
+  oraz GEM → MIBFlow → Serwis → Aktualizacja MIBFlow z SD) zapisuje na karcie folder
+  MIBFlow_logs z plikiem install_<data>_OK.txt albo install_<data>_FAILED.txt.
+  W pliku jest wszystko, co widać na ekranie; przy błędzie także stan instalatora,
+  wolne miejsce i zawartość karty. Działa także wtedy, gdy MIBFlow nie zostało zainstalowane.
+  Kroki instalacji się nie zmieniły.
+- Quick Menu „MAPA VC: TELEFON / AUDI” jest zapamiętywane – wybór zostaje po odłączeniu
+  telefonu i po restarcie MMI (wspólne dla CarPlay i Android Auto).
+  „Przywróć ustawienia zalecane” i odinstalowanie wracają do mapy telefonu.
+- Strona stanu w GEM (MIBFlow → stan) pokazuje zapamiętaną mapę Quick Menu (AUDI / PHONE).
+- Dokładniejszy log trasy CarPlay (bez trybu szczegółowego): zmiany stanu trasy z liczbą
+  zapamiętanych manewrów i pasów, reset trasy kasujący dane, bieżący manewr bez danych.
+  Pomaga ustalić, gdzie giną strzałki, gdy VC pokazuje „jedź prosto”.
+- Instalacja po MIBSI. MIBSI zmieniał plik dio_manager.json bez kopii fabrycznej,
+  przez co MIBFlow odmawiał instalacji. Teraz instalator sam odtwarza kopię fabryczną
+  (znany plik P5092/MU1329), ale tylko gdy sprawdzi, że zmienione są wyłącznie listy
+  komunikatów nawigacji. W każdym innym przypadku dalej odmawia.
+- Gdy MIBSI jest nadal zainstalowany i działa (jego biblioteka jest załadowana w MMI),
+  instalator zawsze odmawia i po polsku mówi, co zrobić. Same pozostałości po
+  odinstalowanym MIBSI (pliki, które nie działają) nie blokują instalacji.
+- Gdy instalację blokuje inna modyfikacja, instalator pisze po polsku, że nic nie
+  zostało zmienione i co zrobić.
+- Logi zapisywane z GEM (Serwis → Zapisz komplet logów na SD) trafiają teraz do tego
+  samego folderu co logi instalacji: MIBFlow_logs (001, 002, ...) zamiast carplay_logs.
+- Instalacja na zainstalowaną LuKę (bez jej odinstalowywania). Wcześniej MIBFlow odmawiał
+  (sterownik dźwięku 5.1 LuKi bez naszej kopii fabrycznej). Teraz przejmuje fabryczne
+  kopie zrobione przez LuKę (sterownik tylko po sprawdzeniu sumy kontrolnej).
+  Odinstalowanie MIBFlow przywraca stan fabryczny (sprzed LuKi); powrót do LuKi =
+  odinstaluj MIBFlow i zainstaluj paczkę LuKi (sprawdzone w próbnej instalacji).
+
+Poprawione
+- Logi w pamięci MMI rosły bez końca: /tmp na MMI nie pozwala zmieniać nazw plików, więc
+  przycinanie logów hooka i rendera CarPlay nigdy nie działało. Teraz log jest kopiowany
+  do pliku .1 i czyszczony.
+- Wybór mapy jest od razu zapisywany na pamięć MMI (nie przepada, gdy zgasisz auto
+  zaraz po przełączeniu).
+- Wykrzyknik nieodebranego połączenia przy telefonie na zegarach (CarPlay) nie wisi już
+  do następnego połączenia. Zegary nigdy nie wysyłają sygnału „widziałem”, więc „!” pokazuje
+  teraz tylko połączenia nieodebrane w trakcie bieżącego połączenia z telefonem.
+  Po odłączeniu telefonu albo restarcie MMI stare nieodebrane są uznane za widziane.
+  Odebranie lub wykonanie połączenia dalej kasuje „!” od razu.
+  Ograniczenie: samo obejrzenie listy połączeń na zegarach nie kasuje „!” (zegary
+  nie wysyłają takiego sygnału) – znika po kolejnym połączeniu albo odłączeniu telefonu.
+
+Poprawki po niezależnym audycie bety 3
+- Log trasy: nowa diagnostyka była wstawiona tak, że zmieniała obsługę nazwy aplikacji
+  nawigacyjnej podczas resetu trasy – przywrócone zachowanie z 1.0. Liczniki w logu
+  liczą tylko manewry i pasy z danymi.
+- Przycinanie logów: gdy kopia się nie uda, log zostaje (czyszczony tylko, gdy urósł
+  do dwukrotności limitu, żeby nie zapchać pamięci MMI).
+- Wybór mapy TEL/AUDI jest od razu pamiętany także przy bardzo szybkim ponownym
+  połączeniu telefonu (zanim trafi na dysk).
+- Paczka SOURCE zawiera install_log.py; nowe testy instalatora przechodzą z czystego
+  rozpakowania SOURCE.
+
+Do sprawdzenia w aucie
+- „!”: nieodebrane w trakcie jazdy → pojawia się; odbierz/zadzwoń → znika;
+  odłącz i podłącz telefon → nie wraca.
+- Quick Menu MAPA VC = AUDI → odłącz telefon / restart MMI → po podłączeniu dalej mapa Audi.
+- Instalacja przez GEM → Aktualizacja z SD → na karcie jest MIBFlow_logs/install_..._OK.txt.
+
+Zmienione pliki natywne: hook CarPlay (logi, trasa), render CarPlay na zegarach (log).

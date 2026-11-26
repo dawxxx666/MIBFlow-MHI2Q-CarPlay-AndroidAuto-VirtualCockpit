@@ -1,0 +1,40 @@
+MIBFlow 2.1.3 (P5092 / MU1329) - widok Sport jak fabryka (Yanosik)
+====================================================================
+
+Zawiera wszystko z 2.1.2 (centrowanie po View, mapa bez kart na srodku, Quick Menu 0,35 s,
+zoom mapy Audi, typ skrzyzowania). Pelny restart MMI po instalacji.
+
+1. Widok Sport: auto widoczne takze w Yanosiku
+   Przyczyna (Twoje zdjecia + kod Kamgurgula): fabryczna mapa Audi w widoku Sport przesuwa sie
+   o 476 px w lewo, pod male okienko obok obrotomierza. LuKa trzyma obraz CarPlay w miejscu i mowi
+   telefonowi tylko "pokazuj auto w okienku po lewej". Apple i Google Maps tego sluchaja (dlatego
+   Google Maps dzialal), Yanosik nie - stawial auto na srodku calego obrazu, czyli pod obrotomierzem.
+   Teraz (jak u Kamgurgula i jak fabryka): w widoku Sport obraz jest przesuniety o 476 px w lewo,
+   a okienko podane telefonowi przesuniete odwrotnie. Dla Apple/Google nic sie nie zmienia
+   (auto dalej w okienku), a srodek obrazu - tam, gdzie Yanosik stawia auto - trafia do okienka.
+   Widok Klasyczny bez zmian (okienko i tak jest na srodku).
+   Opcja w GEM: "Widok Sport: mapa jak LuKa (jak 2.1.2)". Zmiana dziala od nastepnego
+   podlaczenia telefonu.
+   Pewnosc: srednia-wysoka dla Yanosika (to dokladnie fabryczne przesuniecie z ukladu Sport).
+
+2. Quick Menu STRZALKI znowu tylko: VC+HUD <-> WYL.
+   Twoj test 2.1.2 (logi 022/023): w trybie "tylko HUD" MMI nie wysylalo do zegarow ZADNEJ
+   warstwy okienka (wszystkie przezroczyste, zadnej prosby o okienko), a ramka i tak byla.
+   Wniosek: te ramke rysuja same zegary (wlasna grafika Kombi), nie MMI. Z poziomu MMI nie da
+   sie jej zabrac - LuKa mial racje. Wersje 2 i 3 zostaja w GEM jako eksperyment, ale Quick Menu
+   juz ich nie proponuje. Jesli bylo wlaczone "tylko HUD", jedno przekrecenie wraca na VC+HUD.
+   Jedyna droga, jaka zostaje: kodowanie zegarow (VCDS/OBDeleven) - nie znalazlem opisu takiej
+   opcji; jesli ktos ja znajdzie, chetnie sprawdze.
+
+3. Potwierdzone w Twoich logach z 2.1.2
+   - centrowanie po View dziala (Google Maps OK),
+   - mapa Audi trzyma przyblizenie pod mapa CarPlay,
+   - komunikat "renderer not ready" przy Quick Menu byl juz w 2.1.1 - nieszkodliwy.
+
+TEST W AUCIE
+1. Yanosik, widok Sport: auto w okienku? Zdjecie.
+2. Apple Maps i Google Maps, widok Sport: auto dalej w okienku? Karty nie wychodza za obrotomierz?
+3. Widok pelny i Klasyczny: bez zmian?
+4. Quick Menu STRZALKI: VC+HUD -> WYL. -> VC+HUD (bez kroku HUD).
+5. Szybkie otwieranie Quick Menu (0,35 s) dalej OK?
+Na koniec GEM > logi.

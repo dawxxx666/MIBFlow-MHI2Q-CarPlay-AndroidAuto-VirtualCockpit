@@ -1,0 +1,30 @@
+MIBFlow 2.0.9 (P5092 / MU1329) - poprawki po audycie 2.0.8
+==========================================================
+
+Zawiera wszystko z 2.0.8. Zmienione tylko Java, skrypt diagnostyki i tekst w GEM.
+Programy natywne identyczne jak w 2.0.8. Bez opcji TEST - zachowanie jak w 2.0.8.
+
+1. Opcja TEST dziala od razu po wlaczeniu w GEM
+   Wczesniej sama zmiana opcji niczego nie stosowala - dzialala dopiero przy nastepnym
+   wylaczeniu strzalek. Teraz program sam zauwaza wlaczenie (w ciagu kilku sekund) i,
+   jesli strzalki sa WYL., od razu zdejmuje wiszaca strzalke i tlo ramki. Wylaczenie
+   opcji dziala od nastepnego wylaczenia strzalek (tak tez pisze GEM).
+   Uwaga z audytu: opcja zdejmuje NASZE strzalki i czarne tlo; nie gwarantuje, ze okno
+   rysowane przez same zegary zniknie od razu - to pokaze film.
+
+2. Pomiar czasu bez wymyslonych wartosci
+   Czasy liczone od chwili wybrania WYL. (przed zmiana ustawienia). Jesli Java w aucie
+   ma zegar, ktory sie nie przestawia - uzywany. Jesli nie: skok zegara albo przerwa
+   > 1 s oznacza pomiar jako "CZASY NIEPEWNE" (z dlugoscia przerwy) zamiast podstawiac
+   50 ms. Diagnostyka pokazuje, ktorego zegara uzyto. Podstawa oceny opoznien = film.
+
+TEST W AUCIE (na postoju, Audio LuKa WYL., OBECNY wyglad menu; kazda proba: film 45-50 s
+zegary + MMI, pokaz moment wyboru; po kazdej GEM > "Diagnostyka obrazu VC", na koncu logi)
+A) Opcja TEST WYL.: prowadzenie -> MMI > Ustawienia CarPlay > Strzalki WYL.
+B) Opcja TEST WYL.: to samo z Quick Menu.
+C) GEM > "TEST: ... : WL.", odczekaj kilka sekund, Strzalki WL., prowadzenie, powtorz A.
+D) Opcja TEST WL.: powtorz B.
+E) Z opcja TEST WL. sprawdz tez: ponowne wlaczenie strzalek (czy wracaja), zmiane widoku
+   VC (przycisk View) i przejscie rolka na mape Audi i z powrotem - czy nic nie znika
+   ani nie zostaje na zegarach.
+Przyslij filmy + logi.

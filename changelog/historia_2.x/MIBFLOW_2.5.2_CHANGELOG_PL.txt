@@ -1,0 +1,29 @@
+MIBFlow 2.5.2 BETA (P5092 / MU1329) - 2026-11-13
+Baza: LuKa main 2026-11-11 (91e301df) + warstwa MIBFlow + Android Auto (kod kamgurgul, GPL-3.0).
+Pliki natywne: te same co w 2.5.1 (bez nowej budowy). Zmienione tylko menu GEM i teksty.
+
+TEST 2.5.1 W AUCIE (2026-11-13, iPhone)
+- Plakietka po zmianie widoku: wraca na wybrane miejsce (z krotkim przeskokiem) - uznane za wystarczajace.
+- Pusta plakietka: wystepuje TYLKO przy ustawieniu "u gory/srodek", przy komunikacie "kierunek: <ulica>"
+  (Google Maps i Mapy Apple). Przy plakietce z boku ten sam komunikat ma tresc. Rysuje to iPhone - BEZ ZMIAN.
+- Przy przelaczaniu opcji w Quick Menu na ok. 0,3 s widac stare strzalki / pomniejszone menu - BEZ ZMIAN
+  (w logach: obraz strzalek jest na chwile czyszczony po zamknieciu menu).
+- Android Auto: nadal NIE testowany w aucie.
+
+NOWE W 2.5.2 - UPORZADKOWANE MENU GEM (W AUCIE NIESPRAWDZONE)
+Z 8 ekranow zrobione 6, ulozone od najczesciej uzywanych; te same funkcje, nic nie usuniete:
+1. MIBFlow            - wersja, STAN (co wlaczone), STAN obrazu na zegarach, ustawienia zalecane, jezyk
+2. CarPlay            - plakietka (gora/lewo/prawo), male widoki, widok Sport, godzina dojazdu, daleki manewr, odswiez mape
+3. Android Auto       - STAN, WL./WYL. (domyslnie wlaczone)
+4. Sterowanie         - czas przytrzymania rolki, touchpad, Siri
+5. Ekran i dzwiek     - wielkosc CarPlay, ekran ladowania, dzwiek LuKa
+6. Serwis             - logi, aktualizacja, diagnostyka, eksperymenty, odinstalowanie
+- Eksperymenty i przelaczniki serwisowe (touchpad DOTYK, testy, serwisowa blokada mapy AA) przeniesione do Serwisu.
+- Krotsze, prostsze nazwy pozycji. Kazda pozycja jest w menu tylko raz.
+- Status: "Android Auto MIBFlow: ON" zamiast "ON (stage 1)".
+
+NIE ZROBIONE (z planu)
+- Ustawienia MIBFlow w zwyklym MMI pod wlasna nazwa, ekran powitalny, Quick Menu dla Android Auto, MIBFlow Sync.
+
+Wszystko z 2.5.1 pozostaje (zapora ekranu mibflow_slot, Android Auto domyslnie wlaczone, mapa AA sterowana z MMI,
+tryb bezpieczny AA) - opis w MIBFLOW_2.5.1_CHANGELOG_PL.txt.

@@ -1,0 +1,57 @@
+MIBFlow 2.0.0 - lista zmian (P5092 / MU1329, Audi A4 B9 Allroad 2017)
+=====================================================================
+
+CO TO JEST
+2.0 to MIBFlow przeniesiony na NOWY system LuKi (mib2q-carplay-rgi, wydanie
+MHI2Q-2026-10-29, commit df73e061): silnik LuKi + warstwa MIBFlow.
+Uwaga (poprawione w 2.0.1): to NIE jest LuKa 1:1. MIBFlow zmienia tez hook AltScreen,
+renderer mapy VC, AltScreenModule, BAPBridge i RendererServer, a maneuver_render
+(strzalki + Quick Menu) jest z MIBFlow 1.3.4. Testy LuKi nie potwierdzaja wiec tego
+zestawu - potwierdzi go dopiero test w aucie. Pewnosc podana przy kazdej zmianie.
+
+NOWE OD LUKI (wszystko z jego wydania 10-29)
+- Menu "CarPlay settings" w MMI (Menu > Ustawienia > Menedzer polaczen >
+  podswietl "Audi smartphone interface" > pokretlo w PRAWO > CarPlay settings): mapa na VC wl./wyl., wskazowki VC+HUD,
+  uklad mapy, UpMix (Wyl./Normalny/Intensywny), Spatial Audio. Pewnosc: wysoka
+  (kod LuKi; MIBFlow tylko pokazuje opcje audio, gdy Audio LuKa jest WL.).
+- Nowy silnik mapy na VC (AltScreen): mapa CarPlay, mapa Audi + strzalki,
+  obsluga "suggestUI" iPhone'a, tolerancja bledow strumienia, szybszy powrot
+  obrazu. Pewnosc: srednio-wysoka (kod LuKi testowany u niego w aucie, ale z
+  dodatkami MIBFlow: plakietki/ETA, ekran ladowania, odswiezanie mapy).
+- Poprawki USB/polaczenia: latka smartphone_integrator (szybszy reconnect),
+  kolejki dekodera, mcd, NCM/OTG. Kazda robi kopie .carplay-stock i dziala
+  tylko na rozpoznanym pliku - na innym zostawia oryginal. Pewnosc: srednio-wysoka
+  (te same sygnatury co P5092, ale pierwszy raz w Twoim aucie).
+- Audio: nowy hook audio LuKi (6 kanalow, 48 kHz nawigacja, 24 kHz glos),
+  nowy sterownik deva. Audio LuKa nadal WYL. po kazdej instalacji. Pewnosc: srednia
+  (sciezka audio to zawsze najwieksze ryzyko - testuj osobno).
+- Dzien/noc mapy CarPlay: natywnie przez LuKe (biblioteka MIBFlow niepotrzebna).
+
+ZACHOWANE Z MIBFLOW (przepisane na silnik LuKi)
+- Przytrzymanie lewej rolki: Telefon <-> Audi (domyslnie) albo Quick Menu
+  210x153 (opcja). Pewnosc: srednia - logika przetestowana na komputerze
+  (19/19), w aucie jeszcze nie.
+- Quick Menu: mapa Telefon/Audi, wskazowki, informacje na mapie. Pewnosc: srednia.
+- Informacje na mapie CarPlay (plakietki) i ETA wl./wyl. z GEM. Pewnosc: srednio-wysoka.
+- Ekran ladowania MIBFlow wl./wyl. (wyl. = czarny ekran). Pewnosc: wysoka.
+- "Odswiez mape CarPlay VC teraz". Pewnosc: wysoka.
+- Wskazowki tylko na HUD (eksperyment). Pewnosc: srednia.
+- Gestosc CarPlay na glownym ekranie (202-280 mm). Pewnosc: wysoka (te same klasy).
+- Touchpad: gesty wl./wyl., tryb dotyk; krotki Voice -> Siri. Pewnosc: wysoka.
+- Rejestrator lotu (logi z poprzedniego uruchomienia), zbieranie logow na SD,
+  instalacja transakcyjna z automatycznym cofnieciem. Pewnosc: wysoka.
+
+PRZENIESIONE DO MMI (usuniete z GEM)
+- Mapa telefonu na VC, wskazowki VC+HUD, UpMix -> MMI > Ustawienia CarPlay.
+
+USUNIETE / ODLOZONE
+- Android Auto na Virtual Cockpit - wroci razem z nowszym Android Auto.
+  Android Auto na glownym ekranie dziala jak w fabryce.
+- Stare eksperymenty 1.x (nav_boost, Maps30, wlasny dzien/noc, warianty
+  przejsc libaltscreen111) - instalator je usuwa.
+- WiFi/bezprzewodowy CarPlay - zostaje u LuKi (jego sterownik jest dla P5087).
+
+INSTALACJA
+- Jak zawsze: M.I.B. > Run Custom Script albo GEM > Aktualizacja MIBFlow z SD.
+- Po instalacji: pelny restart MMI. Audio LuKa = WYL. (wlacz w GEM, jesli chcesz).
+- Odinstalowanie przywraca wszystkie pliki .carplay-stock.

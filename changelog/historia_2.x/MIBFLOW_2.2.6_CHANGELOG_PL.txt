@@ -1,0 +1,16 @@
+MIBFlow 2.2.6 (2026-11-12) - baza LuKa 11.11 (91e301df)
+
+Zmiany (wszystkie od LuKi, nasza warstwa bez zmian w kodzie):
+- Audio: pelna sciezka float32 w obrobce dzwieku z jednym zaokragleniem do 32-bit na koncu,
+  natywny potok S32_LE do QSA, przesuniecie czesci centrum do bokow (phantom-centre).
+  Zwrocony polowiczny udzial tylnego ograniczenia. Kodek APAC ma teraz numer ABI 4
+  (hook audio i dekoder APAC musza byc z tej samej paczki - sa).
+- Prowadzenie (RGD): pakiety 0x5201 / 0x5202 / 0x5204 przyjmowane w dowolnej kolejnosci, wiec
+  prowadzenie nie gubi sie, gdy aplikacja telefonu wysle je w innym porzadku.
+- Zawiera wszystko z 2.2.5 (poprawka wyrownania karty po View z 2.2.4, UpMix, showsInstruments,
+  flagi wzmacniacza, bez gestosci VC).
+
+Wazne: po aktualizacji Audio LuKa jest ustawione na OFF. Wlacz je w GEM i zrestartuj MMI.
+Pliki natywne (hooki, renderery) sa nowe - paczka wymaga kompilacji w Dockerze.
+
+W aucie: NIE sprawdzone (2.2.2-2.2.6).

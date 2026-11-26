@@ -1,0 +1,16 @@
+MIBFlow 2.1.9 (2026-11-10) - test gestosci mapy na zegarach, wersja "mocna"
+
+Dlaczego: w logach 024 i 025 nie bylo sladu profilu +20/+25% (plik
+/mnt/app/root/mibflow_phys_pct nie istnial w chwili zapisu logow), a linia
+"cluster display sent to phone" byla na poziomie INFO, ktorego auto nie zapisuje.
+Nie dalo sie wiec sprawdzic, czy telefon w ogole dostal inny rozmiar.
+
+Zmiany:
+1. Nowe wpisy GEM > nawigacja: "VC gestosc: MOCNY test +50%" i "+100%".
+   Roznica powinna byc wyraznie widoczna, jesli iPhone w ogole bierze pod uwage rozmiar ekranu.
+2. Linia "cluster display sent to phone: ... (profile N%)" zawsze trafia do logu (poziom WARN).
+3. Bez zmian: reszta jak w 2.1.8 (baza LuKa 10.11).
+
+Wynik testu rozstrzygnie: jesli w logu jest "profile 200%" a mapa wyglada tak samo,
+to iPhone ignoruje rozmiar fizyczny i trzeba planu B (wiekszy obraz w pikselach + zmniejszanie).
+Pewnosc, ze test da jasna odpowiedz: wysoka. W aucie: NIE sprawdzone.

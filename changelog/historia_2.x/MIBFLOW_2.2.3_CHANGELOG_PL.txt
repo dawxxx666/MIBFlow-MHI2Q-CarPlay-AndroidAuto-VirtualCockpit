@@ -1,0 +1,12 @@
+MIBFlow 2.2.3 (2026-11-10) - baza LuKa 10.11 (219bf3ae)
+
+Poprawka (druga proba): po View na pelnym ekranie karta CarPlay wracala do prawej mimo "srodek".
+- 2.2.2 (ponowne pokazanie sceny po animacji) nie pomoglo w aucie. Wniosek: telefon ignoruje polecenie
+  z identycznym adresem sceny, a po zmianie widoku wraca do swojego ukladu (prawa strona). Zmiana adresu
+  dziala (wybor "srodek" w Quick Menu od razu centruje karte).
+- Teraz ok. 0,65 s po View na pelny ekran idzie adres rownowazny, ale inny (z dopiskiem
+  "&showCompass=no" - kompas i tak jest wylaczony, na ekranie nic sie nie zmienia). Telefon musi wtedy
+  zastosowac ustawienia od nowa, w tym "srodek". Tylko pelny ekran; male widoki bez zmian.
+  W logu: "MIBFlow view: late re-show" i url=...&showCompass=no.
+- Mozliwy efekt uboczny: aplikacja nawigacji na zegarach (np. Yanosik) moze sie przeladowac po View.
+Pewnosc: srednia. W aucie: NIE sprawdzone.

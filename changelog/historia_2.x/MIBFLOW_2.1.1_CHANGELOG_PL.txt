@@ -1,0 +1,75 @@
+MIBFlow 2.1.1 (P5092 / MU1329) - LuKa 11-04, karty wg ustawien LuKi
+===================================================================
+
+Zawiera wszystko z 2.1.0. Baza: LuKa MHI2Q-2026-11-04 (commit 8c738816, najnowsza na
+2026-11-05; po niej w repo jest tylko plik FUNDING).
+
+1. Nowa wersja LuKi (11-04) - co z niej dostajesz
+   - Szybszy i pewniejszy powrot mapy po ponownym podlaczeniu telefonu (LuKa czeka na
+     swieza klatke, stare odpowiedzi sa odrzucane).
+   - Male widoki VC (Sport / Klasyczny): karta CarPlay na srodku, a po View obraz odswieza
+     sie sam (LuKa wysyla nowy adres mapy tylko wtedy, gdy rzeczywiscie sie zmienia).
+   - Dopasowanie obszaru mapy do zegarow (safeArea), szybszy start renderera.
+   - Animacja startu mapy ("szklany przelot" jablka LuKi) - tylko gdy w GEM wybrany
+     ekran ladowania LuKa. Przy ekranie WYL. (czarnym) albo MIBFlow - bez animacji.
+   - Audio LuKi: poprawki startu utworu, pauzy, SoundCheck, rozmow; wiersze Spatial/UpMix
+     w MMI aktywne dopiero po wykryciu wzmacniacza (i jak dotad: tylko gdy Audio LuKa WL. w GEM).
+   - Szybszy start polaczenia USB (NCM) po zimnym starcie MMI (nowy startncm.sh LuKi).
+   - Teksty MMI LuKi (np. "Sound processing" zamiast "Surround").
+   Nie wzialem (swiadomie): nowego tla okienka czujnikow parkowania (PDC) nad CarPlay -
+   wymaga nowego pliku w systemie; bez niego jest jak w 2.1.0 (LuKa sam to obsluguje).
+   Pewnosc: srednio-wysoka - testy LuKi przechodza jak na jego czystej wersji, ale to
+   dopiero auto pokaze zachowanie.
+
+2. Karty CarPlay na mapie: rzadzi ustawienie LuKi (MMI)
+   "Karty na mapie podczas prowadzenia" (Ukryte / Widoczne) w MMI > Ustawienia CarPlay
+   jest teraz JEDYNYM przelacznikiem. Quick Menu (wiersz KARTY: UKRYTE / WIDOCZNE) i GEM
+   zmieniaja dokladnie to samo ustawienie - wszystkie trzy miejsca zawsze sie zgadzaja.
+   Ukryte = podczas prowadzenia (gdy sa strzalki MIBFlow/LuKi) tylko mapa, bez kart.
+   Jednorazowo przy instalacji: jesli w GEM bylo "Informacje na mapie: WYL.", ustawiam
+   w MMI "Ukryte". ETA w kartach - jak dotad osobno w GEM (domyslnie WYL.).
+   Pewnosc: wysoka dla logiki (testy 292 kombinacji); napis w MMI do sprawdzenia
+   (na zdjeciu bylo "Widoczne" przy zapisanym "Ukryte" - patrz test 3).
+
+3. Male widoki VC - domyslnie jak LuKa (karta na srodku)
+   Bo uzywasz Yanosika: gdy uklad = SRODEK, adres mapy NIE zmienia sie po View, wiec
+   Yanosik nie powinien sie restartowac. Usunalem wlasne odswiezanie MIBFlow po View
+   z 2.1.0 (dublowalo LuKe).
+   Nowa opcja GEM (Nawigacja MIBFlow): "Male widoki VC: tylko mapa, bez kart" - wtedy
+   adres zmienia sie przy View i Yanosik moze sie zrestartowac (dlatego nie jest domyslna).
+
+4. NAPRAWA: status audio w GEM pokazywal zawsze "brak hooka"
+   MMI skraca nazwy bibliotek w liscie pamieci do 18 znakow. Teraz czytam prawdziwe
+   LD_PRELOAD procesu dio_manager. W Twoich logach 018: Audio LuKa bylo WYL. (hook
+   "noaudio") - Spatial/UpMix w MMI byly zapisane, ale nieaktywne.
+   Pewnosc: wysoka (sprawdzone na wyjsciu z Twojego auta).
+
+5. Obserwacja: kto "trzyma" nawigacje wg CarPlay (telefon / auto)
+   Tylko zapis do logu i do "Diagnostyka obrazu VC" (punkt 8: Nawigacja wg CarPlay).
+   Nic nie zmienia - to dane do pozniejszej decyzji o przelaczaniu nawigacji Audi/CarPlay.
+   W diagnostyce VC widac tez teraz ustawienie kart z MMI i male widoki.
+
+6. Adaptery bezprzewodowe (Carlinkit 5.0 itp.) - nic nie zmienione w kodzie
+   Znane u innych z LuKa: muzyka moze grac z telefonu zamiast z glosnikow przy audio 5.1.
+   Wtedy GEM > Audio LuKa: WYL. (to dokladnie poprawka LuKi). Patrz test 7.
+
+Po instalacji wymagany pelny restart MMI.
+
+TEST W AUCIE (kolejnosc wg waznosci)
+1. Po podlaczeniu (kabel): mapa od razu? GEM > "Diagnostyka obrazu VC": werdykt OK,
+   punkt 8 "Nawigacja wg CarPlay" i "Karty CarPlay (MMI)". Zdjecie.
+2. Yanosik: prowadzenie do celu, potem View x10 (pelny <-> maly). Czy Yanosik sie
+   restartuje? Czy w malym widoku karta na srodku, w pelnym wg UKLADU?
+3. Karty: MMI > Ustawienia CarPlay > Karty na mapie: Ukryte -> Quick Menu KARTY pokazuje
+   UKRYTE? Zmien w Quick Menu na WIDOCZNE -> MMI pokazuje Widoczne? To samo z GEM.
+   Zdjecie MMI przy kazdym stanie (sprawdzam, czy napis zgadza sie z ustawieniem).
+4. Apple Maps z celem: przy Ukryte - na mapie bez kart, gdy sa strzalki; przy Widoczne - karty.
+5. GEM > Audio LuKa: status (punkt 2) pokazuje prawdziwy hook. Jesli chcesz testowac
+   Spatial: Audio LuKa WL. + pelny restart MMI, potem znow status.
+6. Kamera cofania: CarPlay -> wsteczny -> MMI -> CarPlay, x10 - mapa wraca? MMI nie zamarza?
+7. Carlinkit 5.0 (fabryczny firmware): mapa w VC? Muzyka z glosnikow? Jesli z telefonu ->
+   GEM Audio LuKa WYL. + restart i ponownie. Maly widok Sport: mapa sie zmniejsza?
+   (Adapter z AliExpress: sprawdz nazwe Wi-Fi; "smartBox-xxxx" = HW301, bez mapy w VC.)
+8. Opcjonalnie: GEM "Male widoki VC: tylko mapa" -> View: karty znikaja? Yanosik?
+   Potem wroc na "karta na srodku jak LuKa".
+Na koniec GEM > logi.

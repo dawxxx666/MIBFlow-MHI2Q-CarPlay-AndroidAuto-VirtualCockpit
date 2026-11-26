@@ -1,0 +1,2 @@
+The QNX Screen header (screen/screen.h, QNX Software Systems) is not redistributed. Take it from your
+QNX 6.5 SDK.

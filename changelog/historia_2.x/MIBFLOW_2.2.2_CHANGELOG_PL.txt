@@ -1,0 +1,13 @@
+MIBFlow 2.2.2 (2026-11-10) - baza LuKa 10.11 (219bf3ae)
+
+Poprawka:
+- Po nacisnieciu View (powrot do pelnego ekranu) karta CarPlay na zegarach wracala wyrownana do prawej,
+  mimo ustawienia "srodek" w Quick Menu / MMI. Logi 030: ustawienie i adres sceny byly poprawne
+  (srodek = topAligned), ale nasze ponowne "pokaz scene" szlo w trakcie 250 ms animacji zmiany widoku.
+  Teraz po zakonczeniu animacji (ok. 0,65 s) scena jest pokazywana jeszcze raz, w docelowym obszarze.
+  Kolejne szybkie nacisniecia View: liczy sie tylko ostatnie. W logu: "MIBFlow view: late re-show".
+  Pewnosc: srednia - przyczyna wywnioskowana z logow, sprawdzic w aucie.
+- Linia "MIBFlow diag" bez pola hud_only (tryb usuniety w 2.2.1).
+
+Pliki natywne przebudowane (etykieta "MIBFlow 2.2.2 red"). Reszta jak w 2.2.1.
+W aucie: NIE sprawdzone.

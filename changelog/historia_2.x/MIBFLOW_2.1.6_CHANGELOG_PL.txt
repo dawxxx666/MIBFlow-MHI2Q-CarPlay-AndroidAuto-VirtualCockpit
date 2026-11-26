@@ -1,0 +1,17 @@
+MIBFlow 2.1.6 - poprawka menu GEM (2026-11-10)
+
+Co bylo zle (od 2.1.3, widoczne w aucie w 2.1.5):
+- W menu GEM "nawigacja" dwa wpisy (Widok Sport, Po View) i nowe wpisy gestosci VC
+  mialy pomieszane linie (polecenie bez nazwy, nazwa bez polecenia).
+- GEM przestawal przez to czytac menu dalej: znikaly ekrany Sterowanie, Ekran, Audio
+  i Serwis (a w nim "Zapisz komplet logow na SD").
+
+Co zmienia 2.1.6:
+- Menu GEM poprawione (PL, EN i kopie do zmiany jezyka). Wszystkie ekrany wracaja.
+- Nowy test przy budowie paczki: kazdy wpis menu musi miec polecenie i nazwe.
+- Pliki natywne (hooki, renderery, Java) sa TE SAME co w 2.1.5 - zero zmian w dzialaniu
+  CarPlay. Dlatego w menu natywnym nadal widac napis "2.1.5 red".
+- Ustawienia zapisane w aucie zostaja (instalacja ich nie kasuje).
+
+Pewnosc: wysoka, ze menu jest poprawne skladniowo (sprawdzone automatycznie).
+W aucie jeszcze NIE sprawdzone - prosze potwierdzic, ze widac wszystkie ekrany.

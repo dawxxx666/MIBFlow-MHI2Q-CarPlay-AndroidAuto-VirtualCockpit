@@ -1,0 +1,20 @@
+MIBFlow 2.6.3 BETA (P5092 / MU1329) - 2026-11-13
+Poprawki po audycie 11 (drugi model) do 2.6.2. Zmieniona tylko Java (pliki natywne z 2.6.1).
+WSZYSTKO W AUCIE NIESPRAWDZONE.
+
+QUICK MENU - ZAMKNIECIE
+- 2.6.2 odslaniala warstwe strzalek po 0,6 s nawet bez nowej klatki z renderera - przy spoznionym rendererze
+  mogl wrocic stary obraz menu. Teraz sam uplyw czasu NICZEGO nie odslania: warstwa 98 zostaje przezroczysta
+  az renderer zglosi klatke NOWSZA niz polecenie zamkniecia menu (po 0,6 s jest tylko wpis w logu).
+  Blokade konczy tez nowe otwarcie menu albo koniec sesji telefonu. Jesli renderer w ogole nie odpowie,
+  zostaje czarne pole bez strzalki (zamiast starego obrazu menu) - to celowe.
+- Usuniete okno wyscigu przy zakladaniu blokady: licznik zaakceptowanych klatek jest zapisywany w tej samej
+  chwili (pod ta sama blokada), w ktorej polecenie zamkniecia trafia do kolejki; klatka, ktora przyjdzie
+  "w trakcie", nie jest ani gubiona, ani nie powoduje zbednego czarnego pola.
+- Test (8 kontroli) uzywa prawdziwego kodu ClusterLayerController i atrapy wyswietlacza - sprawdza faktycznie
+  zapisywana przezroczystosc warstwy 98: zwykle zamkniecie, renderer spozniony o 0,9 s, klatka dokladnie
+  podczas zamykania, stara klatka, koniec sesji. Test wymaga fabrycznego pliku jar Audi, ktorego nie ma
+  w paczkach - bez niego zglasza SKIP (opis w tests/mibflow/test_menu_hold.py). Przy skladaniu wydania jest obowiazkowy.
+- Nadal niesprawdzone na ekranie: jak wyglada 0,3 s czarnego pola i czy fabryczne strzalki przeswituja
+  przez ok. 0,1 s w trakcie zdejmowania menu.
+- Reszta jak w 2.6.2.

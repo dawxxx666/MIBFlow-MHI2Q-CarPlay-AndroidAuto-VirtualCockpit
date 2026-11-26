@@ -1,0 +1,12 @@
+MIBFlow 2.1.7 (2026-11-10)
+
+1. Usuniete z GEM opcje "Wskazowki tylko na HUD" (wersje 1/2/3 i wyjscie z trybu HUD).
+   Nie dzialaly: ramke na zegarach rysuje sam Kombi. Wskazowki sa zawsze VC + HUD
+   (tak bylo i jest domyslnie; wlacz/wylacz: MMI > Ustawienia CarPlay albo Quick Menu).
+   Pewnosc: wysoka.
+2. Wykrzyknik (nieodebrane polaczenie) przy telefonie na VC wracal po kazdym restarcie MMI,
+   mimo ze skasowales go na zegarach. Skasowanie jest teraz zapamietane na stale
+   (/mnt/app/root/mibflow_missed_reset_ts). Nowe nieodebrane polaczenie nadal pokaze "!".
+   W logu Java: "CarPlay lists: ... missed=N resetTs=...". Pewnosc: srednia
+   (przyczyna z kodu, w aucie jeszcze nie sprawdzone).
+3. Bez zmian: pliki natywne (te same co 2.1.5/2.1.6), gestosc VC, widok Sport, audio.

@@ -1,0 +1,33 @@
+MIBFlow 2.2.1 "porzadki 2" (2026-11-10) - baza LuKa 10.11 (219bf3ae), funkcje i pliki natywne jak w 2.2.0
+
+Cel: posprzatanie po niezaleznym audycie 2.2.0. Zadnych nowych funkcji, plikow natywnych nie przebudowywano
+(hooki i renderery sa bajt w bajt z 2.2.0, etykieta natywna nadal "MIBFlow 2.2.0 red").
+
+Naprawione (punkty audytu):
+- W1: z paczki WITH_MIB usuniete menu obcego moda "CarPlay Maps VC" (omonob, dla VW i Skody) z menu M.I.B.
+  razem z jego skryptami i folderem mod/carplay_maps_vc. Mogl kolidowac z MIBFlow, gdyby ktos go kliknal.
+- W2: "Pokaz aktywne ustawienia" pokazuje tylko to, co jest w 2.2.x. Wyrzucone nieaktualne linie (tryb
+  "tylko HUD", wyglad Quick Menu, wariant mapy bez kart, "CP+AA", "nie w 2.0"). Dodany tryb przytrzymania
+  rolki (0,35 s / 0,5 s / fabryczne).
+- W3: skrypt run.sh (rozdzielnik menu GEM): 959 -> ok. 430 linii. Zostaly tylko akcje, ktore wywoluje menu
+  albo Java; usuniete ok. 70 akcji po Android Auto, HUD, starych eksperymentach gestosci/FPS/geometrii
+  oraz tablice "to ustawienie przeniesiono do MMI". Usuniete nieuzywane foldery akcji (altscreen_*, rgd_*).
+- W4: nie ma juz starego programu strzalek z 1.3.4 (maneuver_render.classic i drugiej kopii, 2 x 376 KB).
+  Instalator przy aktualizacji kasuje stara kopie z auta; odinstalowanie nadal rozpoznaje ja i usuwa.
+- W5: dokumenty. Usuniety nieaktualny VALIDATION_2.1.3.txt. W katalogu glownym tylko aktualny opis zmian,
+  starsze w docs/changelog/. Instrukcje START_HERE i README opisuja aktualne menu GEM i biora wersje z
+  jednego miejsca (release.py).
+- W6: z Javy usuniety martwy kod trybu "tylko HUD" (HudBlock, flagi HUD) i sonda wylaczania strzalek
+  (GuidanceOffProbe, ok. 330 linii). Trzy pliki LuKi (CombiMapController, BAPBridge, CarPlaySettingsUi)
+  sa dzieki temu blizej oryginalu, mniej konfliktow przy kolejnej aktualizacji LuKi.
+  Zostaje: opcja TEST "strzalki znikaja od razu" (dziala, ma wlasny kod).
+  Diagnostyka VC nie pokazuje juz punktu "Ostatnie wylaczenie strzalek" (wynik sondy).
+- W7: instalator: usuniety martwy blok "if false" i pusta lista plikow opcjonalnych, komunikat koncowy
+  bierze wersje z pliku zamiast napisu "MIBFlow 2.1.3". Kod migracji ze starych wersji (Android Auto,
+  stare pliki) ZOSTAJE celowo: jest potrzebny przy aktualizacji aut ze starszym MIBFlow.
+
+Znane, zostawione: linia diagnostyczna "MIBFlow diag" nadal wypisuje pole hud_only (to kod natywny; zmiana
+wymaga przebudowy w Dockerze przy najblizszym wydaniu natywnym). Optymalizacji wydajnosci nie mierzono.
+
+Testy na komputerze: paczka, piaskownica instalacji (instalacja, aktualizacja, odinstalowanie), testy
+zachowania Javy (51), diagnostyki VC (42) - PASS. W aucie: NIE sprawdzone.

@@ -1,0 +1,16 @@
+MIBFlow 2.1.8 (2026-11-10) - baza LuKa main z 10.11 (219bf3ae) + wszystko z 2.1.7
+
+Nowe od LuKi (6 commitow 9-10.11, maja pierwszenstwo przed naszymi zmianami):
+1. Mapa na zegarach przy ukrytych kartach: LuKa wysyla teraz "topAligned" zamiast
+   "maneuverLayout=no" (to samo, co MIBFlow robil od 2.1.2). Nasze ustawienie GEM
+   "mapa bez kart: top/plain/luka" zostaje; "luka" = teraz to samo co "top".
+2. Strzalki: osobne poprawki dla roznych aplikacji nawigacji (Yandex, ronda, skrzyzowania),
+   wspolne schematy rond dla HUD i zegarow.
+3. Dzwiek: menu Surround/3D pokazywane tylko przy wykrytym zewnetrznym wzmacniaczu
+   (B&O = tak, wiec u Ciebie bez zmian).
+4. Profile dla chinskich firmware (CN K1004, P1404) - nie dotyczy P5092.
+
+Od MIBFlow: tylko nowy numer wersji (menu natywne: "MIBFlow 2.1.8 red").
+Testy na komputerze: mapa na zegarach (worker/reversal/age/refresh/night + 322 testy MIBFlow),
+Java (Navigation stacks 20088, ManeuverParity 1091, harness 73/0), audio (interposery) - PASS.
+W aucie: NIE sprawdzone.

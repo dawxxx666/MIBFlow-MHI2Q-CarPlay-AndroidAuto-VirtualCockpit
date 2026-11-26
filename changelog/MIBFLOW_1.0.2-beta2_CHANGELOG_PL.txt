@@ -1,0 +1,11 @@
+MIBFlow 1.0.2-beta2 – wersja testowa
+
+Zmienione
+- Android Auto: zmiana motywu (Quick Menu MOTYW albo GEM: AUTO / zawsze DZIEŃ /
+  zawsze NOC) działa od razu także na mapie na zegarach i NIE łączy już ponownie
+  Android Auto. Mapa na zegarach zawsze dostaje motyw „automatyczny” i telefon sam
+  przełącza ją razem ze środkowym ekranem. „Mapa AA na zegarach: zawsze ciemna”
+  działa jak dotąd (jej przełączenie nadal łączy Android Auto ponownie).
+
+Plus wszystko z 1.0.2-beta1 (test „Mapa na VC: DALEJ / BLIŻEJ”).
+Zmienione pliki natywne: hook Android Auto.

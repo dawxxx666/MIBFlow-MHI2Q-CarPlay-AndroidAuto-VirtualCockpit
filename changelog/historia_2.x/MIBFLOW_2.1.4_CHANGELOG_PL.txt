@@ -1,0 +1,29 @@
+MIBFlow 2.1.4 (P5092 / MU1329) - nowa baza LuKi z 06.11
+=========================================================
+
+Zawiera wszystko z 2.1.3 (widok Sport jak fabryka, centrowanie po View, Quick Menu 0,35 s,
+zoom mapy Audi). Baza: LuKa main 21f50161 (06.11) - dotad 2.1.3 stalo na 8c738816 (04.11).
+Tam, gdzie poprawka LuKi i nasza robily to samo, zostala wersja LuKi. Pelny restart MMI po instalacji.
+
+1. Strzalki i manewry (LuKa, 4 poprawki)
+   - jedna wspolna prezentacja manewru dla HUD i VC (mniej rozjazdow miedzy nimi),
+   - spojne dane manewru i postepu trasy, poprawny koniec trasy,
+   - zwykle manewry bez informacji o skrzyzowaniu (np. Baidu) - zalatwia to LuKa po swojemu,
+     nasza wlasna poprawka z 2.1.2 zostala wycofana.
+   Pewnosc: srednia-wysoka - testy LuKi przechodza, ale to dotyka tego, co widac na VC i HUD,
+   wiec auto jest tu najwazniejsze.
+
+2. Telefon: ostatnie polaczenia w czasie lokalnym radia (LuKa) - wczesniej mogly miec inna godzine.
+
+3. Dzwiek: suwak Subwoofer odblokowany tylko przy zewnetrznym wzmacniaczu (LuKa; u Ciebie jest B&O).
+
+Zmiana tej wersji jest w kodzie natywnym (haki), wiec potrzebna byla nowa paczka z Dockera.
+Reszta jak w 2.1.3 - w tym GEM "Widok Sport: mapa jak LuKa" gdyby Sport byl gorszy.
+
+TEST W AUCIE
+1. Apple Maps z trasa: strzalki na VC i HUD zgodne ze soba przez cala trase, zwlaszcza ronda,
+   zjazdy i koniec trasy. Zdjecie VC i HUD.
+2. Yanosik i Google Maps w widoku Sport: auto w okienku (test z 2.1.3, jesli jeszcze nie robiony).
+3. Telefon: CarPlay > Ostatnie - godziny polaczen zgodne z zegarem w aucie.
+4. Quick Menu STRZALKI: VC+HUD <-> WYL. Widok pelny i Klasyczny bez zmian.
+Na koniec GEM > logi.

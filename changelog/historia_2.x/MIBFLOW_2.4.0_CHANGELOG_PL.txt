@@ -1,0 +1,46 @@
+MIBFlow 2.4.0 (2026-11-12) - baza LuKa 11.11 (91e301df) + pelny Android Auto (kamgurgul/mib2q-carplay 1.5)
+
+Nowe: Android Auto jak w Kamgurgulu - mapa Google Maps / Waze na zegarach, strzalki, dystans,
+pasy ruchu, tekst trasy, okladki. Wymaga nowej kompilacji natywnej (Docker).
+- Mapa telefonu na zegarach (Virtual Cockpit): hak libaa_cluster_hook.so w fabrycznym gal
+  + renderer altscreen_render_aa (FFmpeg H.264 + OMX). Konteksty zegarow jak w CarPlay:
+  mapa sama / mapa + strzalki / mapa + manewr.
+- Renderer AA przejmuje zegary TYLKO na czas sesji Android Auto. Po rozlaczeniu telefonu
+  monitor zwalnia miejsce i renderer CarPlay (LuKa) startuje sam. CarPlay nie jest zmieniany.
+- Strzalki i dystans z AA ida ta sama droga co CarPlay (RouteGuidance / BAP), pasy ruchu
+  i szczegoly trasy dzieki hakowi.
+- GEM > Android Auto MIBFlow: STAN, WL./WYL. (restart MMI), mapa na zegarach WL./WYL.
+  (od nast. polaczenia telefonu). Mapa wylaczona = hak nadal dziala (tlumaczenie nawigacji,
+  pasy, trasa), tylko renderer wideo nie startuje; strzalki, dystans i okladki dzialaja dalej.
+- Strzalki AA na VC i HUD WL./WYL.: to samo ustawienie co w CarPlay (MMI > Ustawienia CarPlay).
+  Stan trasy jest wtedy zachowany, wylaczona jest tylko prezentacja (VC i HUD razem).
+- Przekazywanie zegarow AA <-> CarPlay jest pod wspolna blokada (mkdir) w obu monitorach:
+  nigdy dwa renderery naraz, a konczacy sie stary gal nie zatrzyma renderera nowej sesji.
+  Renderer jest uznany za zatrzymany dopiero po potwierdzeniu (pidin); gdy potwierdzenia nie ma,
+  AA zostaje przy fabrycznych zegarach, a CarPlay nie dostaje drugiego renderera.
+  Ekran jest zarezerwowany tez w chwili miedzy fork a exec renderera, a start CarPlay wymaga
+  potwierdzonego braku renderera AA (rowniez gdy zniknal rejestr PID i pidin nie odpowiada).
+- Domyslnie Android Auto z MIBFlow jest WYLACZONE (fabryczny AA); po wlaczeniu mapa i strzalki sa WL.
+- Wylacznik awaryjny: GEM > WYL. albo plik /mnt/app/carplay_aa.disabled. Hak laduje sie tylko
+  gdy AA jest wlaczone, a gal zawsze konczy sie fabrycznym programem.
+- Instalator: nowe pliki libaa_cluster_hook.so i altscreen_render_aa w /mnt/app/root/hooks,
+  odinstalowanie je usuwa.
+
+Ograniczenia (uczciwie):
+- Kod AA pochodzi od Kamgurgula (GPL-3.0); sprawdzony przez autora w Audi A5 F5 (P5152),
+  jego tabela uznaje P5092/MU1329 za dzialajace, ale u nas NIE w aucie.
+- Zoom mapy w AA jest niemozliwy; Quick Menu w AA tylko czesciowo (rzedy CarPlay-specyficzne).
+- Pierwsza kompilacja pobiera FFmpeg 6.1.5 (wymaga internetu w Dockerze).
+
+Zawiera wszystko z 2.3.0 i 2.2.6 (LuKa: audio float32, RGD 0x5201/2/4).
+
+W aucie: NIE sprawdzone.
+
+POPRAWKA PO AUDYCIE 5
+- Monitor: jeśli w okresie między startem a przejęciem procesu przez renderer nie da się
+  ustalić, czym jest proces (pidin chwilowo nie odpowiada), ekran nadal jest ZAREZERWOWANY.
+  Po 8 s bez potwierdzenia monitor sam kończy swój proces potomny i sprząta.
+- Test: przyczyna niestabilności testów to błąd w atrapie pidin (kod wyjścia zależał od ostatniego
+  procesu w /proc), nie w kodzie moda. Poprawione; dodany test migotania pidin; test przerywa
+  się od razu, gdy stan startowy scenariusza nie został osiągnięty.
+- W aucie: NIE sprawdzone.

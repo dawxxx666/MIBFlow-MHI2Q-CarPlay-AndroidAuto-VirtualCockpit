@@ -1,0 +1,45 @@
+MIBFlow 1.0 (P5092 / MU1329) - 2026-11-17
+Wydanie bazowe. Wszystko z beta8 + poprawki po tescie w aucie (log 052). Wymaga budowania natywnego.
+
+Naprawione:
+- Czarny kwadrat na mapie Audi po odlaczeniu iPhone'a (znikal dopiero po 2x VIEW). Po rozlaczeniu
+  przywracane bylo stare, nieaktualne tlo panelu strzalek Audi; teraz decyduje to, co zglaszaja same zegary.
+- Wykrzyknik nieodebranego polaczenia przy telefonie na zegarach (CarPlay) nie znikal po wejsciu w karte
+  Telefon, tylko po kolejnym polaczeniu. MIBFlow wysyla teraz na zegary takze liste samych nieodebranych
+  polaczen (wczesniej tylko licznik), z ktorej zegary kasuja wykrzyknik. Do sprawdzenia w aucie; log zapisuje
+  kazda prosbe zegarow z karty Telefon ("VC request ...").
+
+Android Auto:
+- Uklad mapy AA (GEM i Quick Menu) dziala od razu, bez rozlaczania Android Auto: hook wysyla nowy uklad do
+  telefonu tak samo jak przy zmianie widoku VIEW. Motyw i rozmiar elementow nadal lacza AA ponownie;
+  ile to trwa, zalezy od telefonu (do ok. 40 s, opis w GEM poprawiony)
+  (telefon nie przyjmuje zmiany motywu w trakcie sesji, a rozmiar jest ustalany tylko przy polaczeniu).
+
+Instalator / odinstalowanie:
+- NavActiveIgnore.jar / navignore_audi.jar / navignore_vw.jar (inny mod M.I.B., koliduje z CarPlay): instalator
+  zachowuje ich sprawdzona (cksum) kopie w /mnt/app/root/mibflow_navignore_backup, a "Odinstaluj MIBFlow" je
+  przywraca. Najpierw kopie wszystkich, dopiero potem usuwanie; kopia zawsze ze stanu sprzed tej instalacji.
+  Gdy kopii nie da sie zrobic albo pliku usunac, usuniete pliki wracaja i instalacja sie zatrzymuje.
+- Uklad mapy AA zapisywany atomowo (plik tymczasowy + mv); preset "nizej 32 px" ma inny rozmiar pliku niz
+  "nizej 48 px", wiec szybka zmiana miedzy nimi zawsze dociera do hooka.
+
+Zrodla (SOURCE): dolaczone testy hosta aa_uiconfig_test.c i aa_tee_stats_test.c (tree/tests);
+tests/test_host_c.sh (oba testy) dziala z rozpakowanej paczki i zwraca blad, gdy test C sie nie powiedzie.
+
+Logi ("Zapisz komplet logow na SD"): dodatkowo errdump/ - wlasne zrzuty bledow HMI z /mnt/ota/system/logs
+(max 1 MB na plik, 16 MB razem). Pomysl z kamgurgul (zgloszenie #62: czarny ekran i restart MMI na P5092).
+
+Menu GEM:
+- CarPlay: "Wiecej mapy" i "Strefy mapy" (dzialaja tylko w CarPlay) przeniesione z Testowe; tam tez
+  "Polacz CarPlay ponownie".
+- Sterowanie: "Touchpad w CarPlay: DOTYK (eksperyment)" pod opcjami gestow.
+- Dzwiek: wyjasnienie 5.1 Luka (tylko CarPlay; UpMix gdy wlaczony) przeniesione z Testowe.
+- Testowe: zostal Altscreen (tylko CarPlay) z nowymi nazwami: "VC okolica auta, MMI cala trasa (domyslnie)" /
+  "ten sam widok na VC i MMI (poprzednia metoda)". "TESTY: wylacz wszystkie" resetuje tylko to, co jest w Testowe.
+
+Diagnostyka Android Auto (tylko obserwacja):
+- tee.stats / aa_tee_stats.txt maja nowe liczniki po stronie renderera: client_waits, client_wait_ms,
+  client_wait_max_ms, client_waiting_now_ms - ile razy i jak dlugo mapa na zegarach czekala na klatke kluczowa
+  po ponownym podlaczeniu renderera (np. po zmianie obrazu na ekranie MMI).
+
+Wersja natywna: 1.0.

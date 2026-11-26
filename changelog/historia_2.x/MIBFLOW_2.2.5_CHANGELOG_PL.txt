@@ -1,0 +1,15 @@
+MIBFlow 2.2.5 – integracja źródeł, 2026-11-11
+LuKa: 9861081888103dbe2455c763524e9f5344e8844c, 7 commitów od 219bf3ae.
+
+- Poprawki i nowe strojenie UpMix, obsługa przewodowego audio/QSA/flush/restartów.
+- showsInstruments: identyfikacja panelu VC dla iPhone'a.
+- Przywracanie danych natywnej nawigacji po oddaniu sterowania z CarPlay.
+- Fallback strony ruchu dla schematów rond.
+- Integracja nowych flag wzmacniacza/sterownika z AUDIO/NOAUDIO MIBFlow.
+- Ustawienia Spatial/UpMix zależne od aktywnego profilu przy starcie, nie żądania czekającego na restart.
+- Poprawiony komunikat resetowania Audio LuKa do OFF podczas aktualizacji.
+- Uzupełnione brakujące testy i manifest kodu dla kompilacji w Dockerze.
+
+JAR zbudowany; natywne pliki QNX wymagają Dockera.
+To NIE jest instalator do auta. Nie instalować samego JAR-a ani mieszać z NATIVE 2.2.4.
+Test w samochodzie: NIE wykonany. Pełne szczegóły i ograniczenia w raporcie audytu.

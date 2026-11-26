@@ -1,0 +1,24 @@
+MIBFlow 2.6.4 BETA (P5092 / MU1329) - 2026-11-13
+Poprawki po tescie 2.6.3 w aucie (logi 035). Zmieniona Java i menu GEM (pliki natywne z 2.6.1).
+
+Z AUTA (2.6.3, potwierdzone przez uzytkownika): CarPlay, mapa na zegarach, Quick Menu na rolce i strzalki
+dzialaja; logi zapisuja sie. Android Auto NIE byl testowany. Plakietka bez tekstu na srodku nadal sie zdarza.
+
+NAPRAWIONE
+- Menu GEM (blad od 2.5.2): pozycja MIBFlow nie pokazywala sie na liscie glownej (zgubione slowo "main"),
+  a ekrany "Android Auto", "Ekran i dzwiek" i "Serwis" (logi!) nie byly widoczne, bo nazwa ekranu ze spacja
+  psuje plik menu. Teraz: "screen MIBFlow main" i nazwy z podkreslnikiem (android_auto, ekran_i_dzwiek).
+  Poprawka reczna na karcie potwierdzona w aucie: menu wrocilo i logi dalo sie zapisac.
+  Dwa nowe testy pilnuja formatu linii "screen".
+- Java w aucie nie ma funkcji System.nanoTime (uzytej od 2.6.1). Skutki w 2.6.3:
+  * blokada warstwy strzalek po zamknieciu Quick Menu (poprawka migniecia) w ogole sie nie wlaczala
+    (w logu 11x "renderer OFF failed: NoSuchMethodError") - auto zachowywalo sie jak 2.5.x;
+  * straznik mapy Android Auto uznawalby obraz telefonu za martwy.
+  Teraz czas liczony jest bez tej funkcji (zegar z zabezpieczeniem przed skokiem daty, a blokada menu liczy
+  krotkie przerwy). Test paczki odrzuca jar, ktory wola nanoTime.
+
+NIESPRAWDZONE W AUCIE
+- Blokada warstwy strzalek po zamknieciu Quick Menu zadziala w aucie PIERWSZY RAZ w tej wersji: sprawdzic,
+  czy mignieicie zniknelo, czy czarne pole znika i strzalka wraca (4 warianty zamkniecia + szybkie otwieranie).
+- Caly Android Auto (start, mapa, strzalki, dluga rolka, przelaczenie AA -> CarPlay).
+- Menu GEM z tej paczki (naprawa reczna dzialala; plik z paczki ma te sama tresc linii "screen").

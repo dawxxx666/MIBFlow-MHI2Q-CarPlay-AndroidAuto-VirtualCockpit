@@ -1,0 +1,346 @@
+MIBFlow – historia zmian od 1.0 (najnowsze na górze)
+
+==================================================================
+1.0.2-beta15 – wersja testowa (po teście beta14 w aucie)
+==================================================================
+
+Poprawione (ważne)
+- Instalacja z M.I.B. → Run Custom Script znowu działa. W beta14 kończyła się od razu
+  („you can go back”), bo przed zapisem logu karta była przełączana na zapis, a skrypt
+  właśnie z niej się czytał. To przełączanie usunięte (jak w beta13). Aktualizacja z GEM
+  działała i działa dalej.
+- CarPlay: przyciski konsoli (NAV/MEDIA/TEL/RADIO) przestawały działać po wcześniejszym
+  połączeniu Android Auto – trzeba było włączać opcję jeszcze raz. Teraz działają zawsze,
+  gdy opcja jest włączona. Wyłączenie opcji CarPlay w trakcie Android Auto nie zabiera już
+  przycisków Android Auto. Gdy CarPlay nie może otworzyć ekranu, przycisk działa fabrycznie,
+  zamiast nic nie robić.
+- Android Auto, zoom mapy z szybkiego menu: AA łączy się ponownie dopiero po zamknięciu menu
+  (ok. 1 s później), a nie 2,5 s po pierwszym kliknięciu. Możesz spokojnie wybrać poziom.
+  Napis w menu: „AA POŁĄCZY SIĘ PO ZAMKNIĘCIU MENU”. Gdy menu zostanie otwarte, połączenie
+  i tak nastąpi najpóźniej 20 s po ostatnim kliknięciu.
+- Android Auto na ekranie MMI: GEM → Ekran → „AA na MMI: …” naprawdę zmienia wielkość
+  elementów (wcześniej nic się nie działo). Zmiana po ponownym połączeniu AA.
+
+Zmienione (domyślne ustawienia)
+- Przyciski konsoli otwierają CarPlay / Android Auto: domyślnie WŁ. W GEM dwie pozycje
+  WŁ./WYŁ. – w menu CarPlay i w menu Android Auto (AA nie jest już testem).
+- Przycisk RADIO: otwiera ekran główny CarPlay / Android Auto (MEDIA dalej otwiera
+  odtwarzacz telefonu). GEM → Sterowanie → „Przycisk RADIO: radio w aucie” przywraca radio.
+  Ekran główny w Android Auto – do sprawdzenia w aucie (log „ConsoleKey”).
+- Krótkie naciśnięcie przycisku głosowego na kierownicy: domyślnie Siri (CarPlay) i Asystent
+  Google (Android Auto). W GEM → Sterowanie można to wyłączyć.
+
+Do wiedzy (z logów)
+- Rozłączenie Android Auto po ok. 30 s od podłączenia: MMI zgłosiło błąd USB (przeciążenie
+  portu / błąd transmisji) i uznało, że telefon został odłączony. To nie MIBFlow – sprawdź
+  inny kabel albo port.
+- Powrót AA po zmianie zoomu trwa różnie (2–80 s): telefon łączy się od nowa przez USB.
+
+Nowe pliki natywne (hook Android Auto, szybkie menu).
+
+==================================================================
+1.0.2-beta14 – wersja testowa
+==================================================================
+
+Nowe
+- Android Auto: zoom mapy na zegarach wrócił do szybkiego menu (wiersz „ZOOM MAPY”).
+  Poziomy: −1, STANDARD, +1, +2, +3 (nowy, jeszcze bliżej). Najbardziej oddalony poziom
+  z poprzednich wersji usunięty (kto go miał ustawiony, widzi teraz −1).
+  Kliknięcie zmienia poziom, a menu zostaje otwarte. Pod spodem pojawia się napis
+  „AA POŁĄCZY SIĘ PONOWNIE ZA CHWILĘ / NIE WRÓCI? PODŁĄCZ TELEFON JESZCZE RAZ”.
+  Można kliknąć kilka razy – AA łączy się ponownie raz, ok. 2,5 s po ostatnim kliknięciu.
+  Dlaczego ponowne połączenie: telefon przyjmuje wielkość mapy tylko przy podłączeniu,
+  Google nie daje zoomu na żywo dla zegarów (dlatego rolka w AA nie zmienia zoomu).
+- GEM → Android_Auto MIBFlow: te same poziomy zoomu (−1 … +3).
+
+Poprawione
+- Log instalacji na karcie SD: przed zapisem karta jest przełączana na zapis, tak samo jak
+  robi to M.I.B. (MMI potrafi trzymać kartę tylko do odczytu – wtedy logu nie było).
+  Sama instalacja bez zmian.
+
+Nowe pliki natywne (szybkie menu).
+
+==================================================================
+1.0.2-beta13 – wersja testowa
+==================================================================
+
+Poprawione (ważne)
+- Android Auto, widok sportowy zegarów (obrotomierz na środku, mapa po lewej): wraca zielona
+  karta skrętu Google i droga z pozycją auta. Od 1.0.2-beta3 okno mapy w tym widoku było za
+  małe (348 × 286 px), więc na części aut Google chował kartę i oddalał mapę. Teraz okno jest
+  dokładnie takie jak w MIBSI (370 × 316 px, po lewej od obrotomierza). Wykrywanie widoku bez
+  zmian i bez żadnej opcji do wybierania: zegary sportowe → mapa po lewej, 2 zegary → mapa na
+  środku, VIEW → pełny ekran (te dwa widoki bez zmian).
+
+Nowe pliki natywne (hook Android Auto).
+
+==================================================================
+1.0.2-beta12 – wersja testowa
+==================================================================
+
+Nowe
+- W GEM jest teraz wszystko, co można włączyć w MMI → Ustawienia CarPlay:
+  GEM → CarPlay MIBFlow: mapa CarPlay na zegarach WŁ./WYŁ., strzałki prowadzenia (VC + HUD)
+  WŁ./WYŁ., karty na mapie podczas prowadzenia WIDOCZNE/UKRYTE, przyciski konsoli otwierają
+  CarPlay WŁ./WYŁ.; GEM → Dźwięk MIBFlow: UpMix WYŁ./NORMALNY/INTENSYWNY, Spatial Audio WŁ./WYŁ.
+  To te same ustawienia co w MMI (zmiana w GEM zaznacza je też w MMI); działają od razu,
+  gdy CarPlay jest podłączony, inaczej przy następnym podłączeniu.
+
+Pliki natywne bez zmian (te same co w 1.0.2-beta10).
+
+==================================================================
+1.0.2-beta11 – wersja testowa
+==================================================================
+
+Poprawione (ważne)
+- Instalacja i aktualizacja nie przerywają się już, gdy na kartę SD nie da się zapisać logu
+  (karta zablokowana przełącznikiem albo uszkodzona). Wcześniej (od 1.0.1) taka karta kończyła
+  instalację od razu komunikatem „cannot create …/MIBFlow_logs/install_…” – i z GEM, i z M.I.B.
+  Teraz instalacja idzie dalej, tylko bez logu na karcie. Nic w MMI nie było wtedy zmieniane.
+
+Nowe
+- TEST, Android Auto: przyciski NAV, MEDIA i TEL (oraz RADIO) przy pokrętle MMI mogą otwierać
+  odpowiedni ekran Android Auto. GEM → Android_Auto MIBFlow → „TEST: przyciski NAV/MEDIA/TEL
+  otwierają AA: WŁ./WYŁ.”. Domyślnie WYŁ., działa od następnego podłączenia telefonu.
+  Nie wiadomo jeszcze, czy telefon przyjmie te przyciski – log („ConsoleKey”) zapisuje każde
+  naciśnięcie; jeśli nic się nie dzieje, przyślij logi.
+- Ustawienia CarPlay w MMI: „Console Keys Open CarPlay” ma polski tekst („Przyciski konsoli
+  otwierają CarPlay”).
+
+Drobne
+- Strona „VC – podsumowanie” przy Android Auto nie pisze już fałszywie, że renderer nie działa.
+- Zapis logów oznacza zrzuty awarii jako nowe albo stare (z wcześniejszego zapisu), żeby nie
+  szukać przyczyny dzisiejszego problemu w awariach sprzed tygodni.
+
+Pliki natywne bez zmian (te same co w 1.0.2-beta10).
+
+==================================================================
+1.0.2-beta10 – wersja testowa
+==================================================================
+
+Zmienione
+- Quick Menu nie ma już opcji, które restartują połączenie z telefonem – ludzie brali
+  restart za awarię. Zostają w GEM (z opisem, że telefon połączy się ponownie):
+  – CarPlay „Więcej mapy” → GEM → CarPlay MIBFlow → „Więcej mapy: …”,
+  – Android Auto „Rozmiar” → GEM → Android_Auto MIBFlow → „Rozmiar elementów AA: …”.
+  Quick Menu: CarPlay 7 pozycji, Android Auto 4 (mapa, strzałki, motyw, układ).
+- GEM, Android Auto: opis przy opcjach mówi teraz prawdę – ponownie łączy się tylko przy
+  zmianie rozmiaru; motyw i układ działają od razu.
+
+Nowe pliki natywne (zbudowane na Macu dla 1.0.2-beta10; menu z paskiem przewijania dla 4 i 7 pozycji).
+
+==================================================================
+1.0.2-beta9 – wersja testowa
+==================================================================
+
+Nowe
+- Android Auto, mapa na zegarach bliżej: GEM → Android_Auto MIBFlow → „Rozmiar elementów AA:
+  większe (mapa bliżej)” albo „największe”. To odwrotność „mniejsze / najmniejsze”: telefon
+  rysuje wszystko większe, więc mapa jest przybliżona (przydaje się, bo rolka nie przybliża
+  mapy AA). Obraz zostaje ostry – telefon rysuje mapę od nowa w pełnej rozdzielczości zegarów,
+  to nie jest powiększanie gotowego obrazu. Zmiana działa po automatycznym ponownym połączeniu
+  Android Auto (kilka sekund).
+
+Pliki natywne bez zmian (te same co w 1.0.2-beta8).
+
+==================================================================
+1.0.2-beta8 – wersja testowa
+==================================================================
+
+Poprawione (dźwięk CarPlay, z LuKi – poprawka #110 od Mirko Velic, tylko dwie zmiany)
+- Podcast po rozmowie telefonicznej i przejście podcast → Apple Music nie rozłączają już
+  CarPlay (iPhone wysyła wtedy tryb dźwięku „spokenAudio”, który był odrzucany). Autor
+  sprawdził to w aucie z P5092.
+- Cisza na początku podcastu: pakiety dźwięku z pustym polem „media kind” nie są już
+  odrzucane. Sprawdzone na nagraniu z auta, w samym aucie jeszcze nie.
+
+Poprawione (audyt)
+- Hook Android Auto odrzuca błędne liczby w pliku układu mapy AA (aa_cluster.insets),
+  zamiast je przyjmować. Wcześniej celowo zepsuty plik mógł nadpisać pamięć; zwykłe
+  ustawienia z GEM nie były zagrożone.
+
+Nowe pliki natywne (zbudowane na Macu dla 1.0.2-beta8).
+
+==================================================================
+1.0.2-beta7 – wersja testowa
+==================================================================
+
+Nowe (z LuKi, poprawka #109 od Hasseeb Hussain)
+- Przyciski NAV/MAP, MEDIA, TEL i RADIO przy pokrętle MMI mogą otwierać od razu CarPlay:
+  NAV → mapa, MEDIA → „Teraz odtwarzane”, TEL → telefon, RADIO → aplikacja audio.
+  Włączanie: MMI → Menedżer połączeń → ustawienia CarPlay → „Console Keys Open CarPlay”.
+  Domyślnie WYŁ. Działa tylko, gdy CarPlay jest podłączony; bez CarPlay przyciski działają
+  fabrycznie. Długie przytrzymanie przycisków bez zmian.
+
+Poprawione
+- Android Auto, krótki Voice → Asystent Google: przez 1–2 min po podłączeniu krótkie
+  naciśnięcie uruchamiało jeszcze asystenta Audi (MMI później „zauważa” telefon niż MIBFlow).
+  Teraz liczy się też trwające połączenie Android Auto w MIBFlow (do sprawdzenia w aucie).
+  Log CarPlay/MIBFlow („VoiceKey”) zapisuje, którą drogą poszło każde krótkie naciśnięcie.
+
+Pliki natywne bez zmian (te same co w 1.0.2-beta3).
+
+==================================================================
+1.0.2-beta6 – wersja testowa
+==================================================================
+
+Poprawione
+- Instalacja odrzucała właściwe MMI: „PREFLIGHT=FAIL … expected MHI2Q_ER_AUG22_P5092, got
+  MHI2Q_ER_AUG22_P5092”. Niektóre MMI zapisują wersję oprogramowania z niewidocznymi spacjami
+  na końcu i instalator uznawał ją za inną. Teraz spacje na początku i końcu są pomijane,
+  a sama wersja nadal musi się zgadzać co do znaku. Przy tym błędzie nic w MMI nie było
+  zmieniane.
+
+Pliki natywne bez zmian (te same co w 1.0.2-beta3).
+
+==================================================================
+1.0.2-beta5 – wersja testowa
+==================================================================
+
+Poprawione
+- Android Auto, mapa na zegarach zawsze nocna: przyczyną był przełącznik GEM
+  „Mapa AA na zegarach: zawsze ciemna (bezpiecznik)”, włączony kiedyś i zachowany przez
+  aktualizacje. Motyw AUTO / DZIEŃ / NOC zmieniał wtedy środkowy ekran, a zegary zostawały
+  ciemne. Teraz:
+  – tego przełącznika nie ma już w GEM; mapa na zegarach zawsze idzie za motywem,
+  – ciemną mapę na zegarach daje motyw NOC (Quick Menu MOTYW albo GEM),
+  – instalacja i aktualizacja usuwają stary przełącznik, jeśli był włączony; robi to też
+    „Przywróć ustawienia zalecane”.
+- Aktualizacja poprawia okno mapy AA w widoku Sport tylko wtedy, gdy plik ma dokładnie
+  stare ustawienia z GEM („niżej”); własne, ręczne ustawienia zostają bez zmian.
+- (w kodzie, wejdzie z nowymi plikami natywnymi) hook Android Auto odrzuca błędne liczby
+  w pliku układu mapy AA, zamiast je przyjmować (audyt: przepełnienie przy celowo
+  zepsutym pliku; zwykłe ustawienia z GEM nie były zagrożone).
+
+Pliki natywne bez zmian (te same co w 1.0.2-beta3).
+
+==================================================================
+1.0.2-beta4 – wersja testowa
+==================================================================
+
+Nowe
+- Android Auto: krótkie naciśnięcie przycisku Voice na kierownicy może uruchamiać Asystenta
+  Google (jak opcja Siri dla CarPlay). GEM → MIBFlow → Sterowanie →
+  „Krótki Voice uruchamia Asystenta Google (AA): WŁ./WYŁ.” Domyślnie WYŁ. (krótkie = asystent
+  Audi, długie = Asystent Google, jak fabrycznie). Działa od razu, bez restartu MMI.
+  Gdy Asystent Google już słucha, krótkie naciśnięcie go zamyka.
+  „Przywróć ustawienia zalecane” i odinstalowanie wyłączają tę opcję.
+  Strona „STAN: co jest włączone” pokazuje jej stan.
+
+Pliki natywne bez zmian (te same co w 1.0.2-beta3) – nic nie trzeba budować na Macu.
+
+==================================================================
+1.0.2-beta3 – wersja testowa
+==================================================================
+
+Poprawione
+- Android Auto, widok Sport na zegarach: mapa pokazywała tylko okolicę, bez pozycji auta
+  (auto było schowane pod środkowym zegarem). Okienko mapy, które dostaje telefon, jest
+  teraz w lewej części, obok obrotomierza – tam, gdzie mapę widać. Dotyczy też ustawień
+  „Układ mapy AA: niżej” z GEM (instalator poprawia je sam przy aktualizacji).
+
+Zmienione pliki natywne: hook Android Auto.
+
+==================================================================
+1.0.2-beta2 – wersja testowa
+==================================================================
+
+Zmienione
+- Android Auto: zmiana motywu (Quick Menu MOTYW albo GEM: AUTO / zawsze DZIEŃ /
+  zawsze NOC) działa od razu także na mapie na zegarach i NIE łączy już ponownie
+  Android Auto. Mapa na zegarach zawsze dostaje motyw „automatyczny” i telefon sam
+  przełącza ją razem ze środkowym ekranem. „Mapa AA na zegarach: zawsze ciemna”
+  działa jak dotąd (jej przełączenie nadal łączy Android Auto ponownie).
+
+Zmienione pliki natywne: hook Android Auto.
+
+==================================================================
+1.0.2-beta1 – wersja testowa (na bazie 1.0.1)
+==================================================================
+
+Nowe (test)
+- GEM → MIBFlow → Testowe: dwie nowe pozycje „Mapa na VC”:
+  – „DALEJ (więcej mapy, test)” – iPhone dostaje mniejsze pole, w którym mapa jest
+    na pewno widoczna. Aplikacja nawigacyjna może wtedy oddalić mapę i pokazać więcej
+    okolicy (pomysł z projektu MHI2-Carplay-Maps dla VW: mniejsze pole = mapa dalej
+    i więcej szczegółów, większe pole = mapa bliżej i prostsza).
+  – „BLIŻEJ (test)” – większe pole: mapa bliżej i prostsza; brzegi mapy mogą wejść
+    pod zegary.
+  Działa w CarPlay, w trzech widokach zegarów (duży, Sport, Classic). CarPlay łączy
+  się ponownie sam. Powrót: „Strefy mapy: standard (domyślnie)” albo
+  „TESTY: wyłącz wszystkie”. Jak bardzo zmieni się mapa – zależy od aplikacji
+  (Apple Maps, Google Maps, Yanosik); trzeba sprawdzić w aucie.
+
+==================================================================
+1.0.1 – zmiany od 1.0
+==================================================================
+
+Najważniejsze
+- Mapa z iPhone'a na zegarach (VC) na czystym MMI. Instalator 1.0 otwierał w zaporze
+  MMI port 6031 (nim iPhone wysyła mapę na zegary) tylko wtedy, gdy wcześniej poszerzył
+  go inny mod. Na fabrycznej zaporze (czyste MMI albo MMI po odinstalowanym MIBSI)
+  port zostawał zamknięty: strzałki działały, a mapa telefonu na zegarach była czarna,
+  choć instalacja kończyła się „DONE”. Teraz instalator otwiera porty 6031 (mapa VC)
+  i 6032 (dźwięk Apple Music) przy każdej znanej postaci reguły (fabrycznej i po innych
+  modach). Sprawdza to przed jakąkolwiek zmianą – jeśli reguła ma nieznaną postać,
+  zatrzymuje się i nic nie zmienia. Odinstalowanie przywraca zaporę sprzed MIBFlow.
+  Nowa zapora działa po restarcie MMI.
+  Masz 1.0 i czarną mapę telefonu na zegarach? Zaktualizuj do 1.0.1 i zrób restart MMI.
+
+- Android Auto: mapa na zegarach zmienia kolor dzień/noc od razu, gdy MMI przełączy się
+  na dzień albo noc (np. po włączeniu świateł) – jak w MIBSI. Przy motywie AUTO (domyślnie)
+  MIBFlow zostawia wybór koloru telefonowi; wcześniej narzucał kolor ustalony przy
+  podłączeniu telefonu i trzymał go do końca połączenia. Ręczne „zawsze DZIEŃ / NOC”
+  i „Mapa AA na zegarach: zawsze ciemna” działają jak dotąd.
+
+Nowe
+- GEM → MIBFlow → „STAN: co jest włączone”: linia „Firewall TCP 6031 (CarPlay map on VC)” – czy port mapy
+  jest otwarty teraz i czy będzie po restarcie MMI.
+- Log CarPlay mówi wprost, czy mapa z telefonu dotarła na zegary: „VIDEO_FIRST” (pierwszy
+  obraz po X ms) albo „VIDEO_NONE” (25 s bez obrazu, z możliwymi przyczynami). Tylko
+  diagnostyka – niczego nie przełącza.
+- Zapis logów z GEM: najpierw zapisuje rzeczy najważniejsze (stan zapory, pliki zapory,
+  zrzuty awarii procesu CarPlay, do 8 MB), dopiero potem długie logi systemowe. Logi
+  przerwane w połowie i tak mają to, co potrzebne do diagnozy.
+- Aktualizacja i ponowna instalacja zostawiają wybrany język menu GEM (angielski
+  nie wraca już do polskiego).
+- Log instalacji na karcie SD. Każda instalacja i aktualizacja (M.I.B. → Run Custom Script
+  oraz GEM → MIBFlow → Serwis → Aktualizacja MIBFlow z SD) zapisuje na karcie folder
+  MIBFlow_logs z plikiem install_<data>_OK.txt albo install_<data>_FAILED.txt.
+  W pliku jest wszystko, co widać na ekranie; przy błędzie także stan instalatora,
+  wolne miejsce i zawartość karty. Działa także wtedy, gdy MIBFlow nie zostało zainstalowane.
+- Quick Menu „MAPA VC: TELEFON / AUDI” jest zapamiętywane – wybór zostaje po odłączeniu
+  telefonu i po restarcie MMI (wspólne dla CarPlay i Android Auto).
+  „Przywróć ustawienia zalecane” i odinstalowanie wracają do mapy telefonu.
+- Strona stanu w GEM pokazuje zapamiętaną mapę Quick Menu (AUDI / PHONE).
+- Dokładniejszy log trasy CarPlay (bez trybu szczegółowego).
+- Instalacja po MIBSI: instalator sam odtwarza kopię fabryczną dio_manager.json
+  (znany plik P5092/MU1329), ale tylko gdy zmienione są wyłącznie listy komunikatów
+  nawigacji. W każdym innym przypadku dalej odmawia.
+- Gdy MIBSI jest nadal zainstalowany i działa, instalator zawsze odmawia i po polsku
+  mówi, co zrobić. Same pozostałości po odinstalowanym MIBSI nie blokują instalacji.
+- Gdy instalację blokuje inna modyfikacja, instalator pisze po polsku, że nic nie
+  zostało zmienione i co zrobić.
+- Logi zapisywane z GEM trafiają do folderu MIBFlow_logs (001, 002, ...) zamiast carplay_logs.
+- Instalacja na zainstalowaną LuKę (bez jej odinstalowywania). Odinstalowanie MIBFlow
+  przywraca stan fabryczny (sprzed LuKi); powrót do LuKi = odinstaluj MIBFlow
+  i zainstaluj paczkę LuKi.
+
+Poprawione
+- Logi w pamięci MMI rosły bez końca (przycinanie nie działało na /tmp MMI) – teraz
+  log jest kopiowany do pliku .1 i czyszczony; gdy kopia się nie uda, log zostaje.
+- Wybór mapy TEL/AUDI jest od razu zapisywany na pamięć MMI i pamiętany także przy
+  bardzo szybkim ponownym połączeniu telefonu.
+- Wykrzyknik nieodebranego połączenia przy telefonie na zegarach (CarPlay) pokazuje tylko
+  połączenia nieodebrane w trakcie bieżącego połączenia z telefonem. Po odłączeniu
+  telefonu albo restarcie MMI stare nieodebrane są uznane za widziane.
+  Ograniczenie: samo obejrzenie listy połączeń na zegarach nie kasuje „!”.
+- Log trasy: diagnostyka nie zmienia już obsługi nazwy aplikacji nawigacyjnej przy
+  resecie trasy (poprawka po audycie).
+
+Znane, do dalszej diagnozy
+- Proces CarPlay potrafi się wyłożyć przy zamykaniu po opcji Quick Menu „więcej mapy”
+  (restart połączenia). Telefon łączy się ponownie sam; zapis logów z GEM zbiera teraz
+  zrzut awarii, żeby ustalić przyczynę.
+
+Zmienione pliki natywne: hook Android Auto (motyw mapy na zegarach).

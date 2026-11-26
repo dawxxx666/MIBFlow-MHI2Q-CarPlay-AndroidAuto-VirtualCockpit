@@ -1,0 +1,23 @@
+MIBFlow 2.6.2 BETA (P5092 / MU1329) - 2026-11-13
+Wynik wlasnego audytu 2.6.1 przed testem w aucie. Zmieniona tylko Java (pliki natywne te same co w 2.6.1).
+WSZYSTKO W AUCIE NIESPRAWDZONE.
+
+MIGNIECIE PRZY ZAMYKANIU QUICK MENU - WLASCIWA PRZYCZYNA I NOWA POPRAWKA
+- Przyczyna (kod + logi 034): po zamknieciu menu warstwa strzalek (98) byla od razu pokazywana w polozeniu
+  strzalek, a renderer jeszcze ok. 0,3 s trzymal w niej OBRAZ MENU -> "pomniejszone menu". Dodatkowo podczas
+  otwartego menu czarne tlo pod strzalkami jest wylaczone, wiec po schowaniu menu przeswitywaly fabryczne strzalki.
+- Poprawka 2.6.2: po zamknieciu menu warstwa 98 zostaje przezroczysta do pierwszej klatki strzalki z renderera
+  (najdluzej 0,6 s); czarne tlo wraca od razu i zaslania fabryczne strzalki. Oczekiwany widok: menu znika ->
+  przez ok. 0,3 s puste czarne pole -> strzalka. Bez pomniejszonego menu. Krotkie przeswitywanie fabrycznych
+  strzalek (ok. 0,1 s w trakcie zdejmowania menu) moze jeszcze wystapic.
+- Wycofana zmiana kolejnosci z 2.6.0/2.6.1 (renderer najpierw): mogla na chwile pokazac wycinek strzalki
+  w polozeniu menu, a przy WYLACZANIU strzalek - stara strzalke. Tego kodu juz nie ma.
+- W logu: "close: maneuver frame N ms after the menu was hidden; arrows plane shown" albo
+  "close: no maneuver frame within 600 ms; arrows plane released".
+
+POZOSTALE WYNIKI AUDYTU
+- Paczka 2.6.1 zawierala dokladnie pliki z budowy w Dockerze (sumy zgodne); ostrzezenia kompilatora tylko w FFmpeg.
+- Quick Menu AA: wiersz 1 to przelaczenie mapy Telefon <-> Audi na czas sesji (jak w CarPlay), a NIE trwale
+  ustawienie "mapa telefonu na zegarach" z MMI (plan zakladal to drugie). Trwale ustawienie zostaje w MMI.
+- Do nastepnej budowy natywnej: pthread_mutex_destroy przy bledzie inicjalizacji dekodera (uwaga audytu 10).
+- Reszta jak w 2.6.1.

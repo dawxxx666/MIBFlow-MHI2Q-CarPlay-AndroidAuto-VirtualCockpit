@@ -1,0 +1,42 @@
+MIBFlow 2.0.5 (P5092 / MU1329) - poprawki po audycie 2.0.4
+==========================================================
+
+Zawiera wszystko z 2.0.4. Zmiany dotycza diagnostyki i POMIARU - zachowanie mapy,
+strzalek i menu jest takie samo jak w 2.0.4. Problem ramki z filmu 014 NIE jest
+jeszcze naprawiony; 2.0.5 ma go dokladnie zmierzyc, zeby dalo sie go naprawic.
+
+1. "Diagnostyka obrazu VC": "OK" tylko gdy naprawde jest OK
+   OK wymaga naraz: realnego przyrostu klatek z telefonu I klatek pokazanych,
+   tej samej sesji w obu odczytach, swiezych danych (zapis < 15 s temu) oraz tego,
+   ze renderer pokazuje obraz z telefonu (nie czarna klatke / ekran ladowania).
+   Brak licznika, reset, stare dane, zmiana sesji = "NIE MOZNA OCENIC" (nigdy OK).
+   Sprawdzone na 16 podstawionych sytuacjach, w tym tych z audytu. Pewnosc: wysoka.
+
+2. Wynik "Odswiez mape" zapisywany od razu, osobno
+   Kazda zmiana stanu odswiezania trafia natychmiast do wlasnego pliku
+   (/tmp/mibflow_vc_refresh.status), takze gdy telefon przestal wysylac obraz -
+   wczesniej koncowy wynik mogl zostac tylko w logu. Pewnosc: wysoka.
+
+3. Wylaczenie strzalek: "zapisane" to nie "potwierdzone" + pomiar ramki (film 014)
+   Po kazdym wylaczeniu strzalek (z MMI albo z Quick Menu) program sam sprawdza
+   co 0,1 s przez max 30 s, kiedy NAPRAWDE zniknely strzalki i ramka na zegarach,
+   i zapisuje czasy w ms ("strzalki zniknely po ... ms, ramka VC zniknela po ... ms"
+   albo "STILL_VISIBLE_30S"). Quick Menu pisze teraz "SAVED" (ustawienie zapisane),
+   a nie "OK". Pomiar niczego nie przelacza - tylko patrzy. Pewnosc: srednia-wysoka
+   (opiera sie na sygnale widocznosci ramki z zegarow, Fct44 - tym samym, na ktory
+   czeka LuKa przed zdjeciem ramki).
+
+4. Program strzalek: zainstalowany i DZIALAJACY pokazane osobno
+   CZERWONY program przy starcie sam zapisuje, ze dziala (numer procesu + wersja).
+   Diagnostyka pokazuje osobno "zainstalowany" i "dziala teraz" oraz ostrzega,
+   gdy sie roznia (wtedy: zrestartuj MMI). Pewnosc: wysoka.
+
+KOLEJNOSC TESTU W AUCIE (po kazdym kroku GEM > "Diagnostyka obrazu VC")
+1. Mapa + wyjmij/wloz kabel (OBECNY program strzalek, Audio LuKa WYL.).
+2. Prowadzenie do celu, potem Strzalki WYL. z MMI > Ustawienia CarPlay.
+   Patrz na zegar i zanotuj, po ilu sekundach zniknela ramka. W diagnostyce
+   punkt 10 pokaze zmierzony czas - porownamy.
+3. To samo z Quick Menu (OBECNY wyglad).
+4. Kroki 2-3 jeszcze raz na CZERWONYM (to inny program strzalek).
+5. Ekran ladowania, na koncu Audio LuKa.
+Na koniec GEM > logi (zawieraja diagnostyke i pomiary).

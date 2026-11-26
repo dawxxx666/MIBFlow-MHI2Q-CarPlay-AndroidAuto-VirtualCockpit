@@ -1,0 +1,41 @@
+MIBFlow 2.0.7 (P5092 / MU1329) - poprawki pomiaru po audycie 2.0.6
+==================================================================
+
+Zawiera wszystko z 2.0.6. Zmieniony WYLACZNIE pomiar wylaczenia strzalek (Java)
+i jego opis w diagnostyce. Programy natywne identyczne jak w 2.0.5/2.0.6. Mapa,
+strzalki, menu i warstwy dzialaja bez zmian. Ramka z filmu 014 NADAL nienaprawiona.
+
+1. Brak danych nigdy nie znaczy "zniknelo"
+   Kazdy sygnal ma 3 stany: widoczny / niewidoczny / NIE WIADOMO (domyslnie).
+   - strzalki: warstwa 98 = 0 -> niewidoczne; > 0 i renderer potwierdzil piksele
+     -> widoczne; > 0 i stan renderera nieznany -> nie wiadomo; Quick Menu na
+     warstwie -> nie wiadomo (zasloniecie przez menu to NIE wylaczenie),
+   - tlo ramki: ktorakolwiek z 101/102 > 0 -> widoczne; obie = 0 -> niewidoczne;
+     inaczej nie wiadomo,
+   - Fct44: tylko gdy zegary naprawde je przyslaly; zgadywanie ze stanu fabrycznego
+     zapisane osobno (stock_kdk_guess), nie jako potwierdzenie z VC.
+   Kazdy odczyt osobno - blad jednego zostawia "nie wiadomo" tylko w nim.
+
+2. Obserwacja trwa pelne 40 s, nawet gdy wszystko zgasnie od razu
+   (40 s = dlugosc filmu w tescie; ramka z filmu 014 ok. 20 s). Wczesniej konczy
+   tylko WL. strzalek, zmiana sesji telefonu albo nowszy pomiar.
+   Dla strzalek, tla ramki, Fct44 (i stanow logicznych) zapisywane: pierwsze
+   zgasniecie, ostatnie zgasniecie, liczba powrotow, stan na koncu, luki w danych;
+   osobno czas zasloniecia przez Quick Menu i lista wszystkich zmian (ms).
+   Wynik na koncu: OFF_AT_END (wszystkie 3 jawnie zgaszone, menu zamkniete, bez luk) /
+   STILL_VISIBLE_AT_END / INCONCLUSIVE (brak danych albo menu nadal otwarte) /
+   CANCELLED_ON / SESSION_ENDED. Slowo "CONFIRMED" usuniete - raport opisuje SYGNALY
+   PROGRAMU (co MIBFlow wyslal do zegarow, co potwierdzil renderer, co zglosil VC),
+   a nie obraz z kamery. Film jest nadal dowodem tego, co widac.
+   Pewnosc: wysoka (10 scenariuszy z audytu sprawdzonych w testach Javy).
+
+TEST W AUCIE (bez zmian - teraz 2 przejazdy, kazdy z filmem 40 s)
+Przygotowanie: OBECNY wyglad Quick Menu, Audio LuKa WYL., telefon na kablu.
+A) MMI:
+1. Prowadzenie do celu, strzalka widoczna na zegarach.
+2. Nagrywaj telefonem zegary + ekran MMI.
+3. Pokaz palcem moment wyboru: MMI > Ustawienia CarPlay > Strzalki WYL.
+4. Nagrywaj 40 s, nic nie dotykaj (pomiar trwa tyle samo).
+5. GEM > "Diagnostyka obrazu VC" (punkt 10), potem GEM > logi.
+B) To samo, ale wylaczenie z Quick Menu.
+Przyslij oba filmy + logi.

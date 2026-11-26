@@ -1,0 +1,47 @@
+MIBFlow 2.0.1 (P5092 / MU1329) - poprawki po audycie 2.0.0
+==========================================================
+
+Zasada: same poprawki bledow z audytu + jedna drobna zmiana zachowania (pkt 5).
+Nowe Quick Menu i nowy ekran ladowania przyjda osobno (2.0.2), zeby test nie
+mieszal wielu zmian naraz.
+
+1. Deinstalacja nie nadpisuje cudzych zmian i nie konczy sie polowicznie
+   Instalator zapisuje teraz "odcisk" kazdego pliku systemowego, ktory poprawia
+   (SI, libairplay, mcd, mcd.conf, startncm/stopncm, usblauncher_otg.lua).
+   Deinstalacja NAJPIERW sprawdza wszystkie pliki, zanim cokolwiek zmieni:
+   - plik taki, jak zostawil MIBFlow -> przywraca oryginal i sprawdza sume,
+   - plik juz oryginalny -> tylko usuwa kopie,
+   - plik zmieniony pozniej (inny mod / aktualizacja) albo bez odcisku ->
+     zostawia go w spokoju razem z kopia i to wypisuje.
+   Blad przywracania zatrzymuje deinstalacje PRZED usunieciem plikow MIBFlow
+   (wystarczy uruchomic ja ponownie).
+   Pewnosc: wysoka (sprawdzone w piaskownicy, takze z "cudzym" plikiem).
+
+2. Quick Menu: wylaczenie strzalek bez ponownego blysku starej strzalki
+   Wybor "Strzalki: WYL." jest teraz wykonywany, gdy menu jeszcze trzyma ekran
+   strzalek - zanim renderer i uklad zegarow wroca. Wtedy nie ma juz czego
+   odtworzyc. Wlaczanie strzalek dziala jak dotad (po zamknieciu menu).
+   Pewnosc: srednio-wysoka (kolejnosc pewna w kodzie, zachowanie zegarow - test w aucie).
+
+3. "Odswiez mape CarPlay VC teraz" nie gubi zadania klatki kluczowej
+   Zadanie klatki jest sledzone osobno od showUI; przy bledzie ponawiane do 5 razy
+   (co 0,5-2 s), tylko w tej samej sesji. Pewnosc: wysoka dla logiki; efekt w aucie do testu.
+
+4. Audio LuKa: stan nie rozjedzie sie po nieudanym zapisie
+   Znacznik "wymaga restartu" jest usuwany dopiero, gdy stan "aktywne" zostal
+   zapisany I odczytany kontrolnie. Inaczej status nadal mowi "restart wymagany",
+   a nastepny start probuje ponownie. Pewnosc: wysoka.
+
+5. Po wyjeciu kabla zostaje ostatnia klatka mapy (jak w 1.3.2-1.3.4)
+   Dotyczy ekranu ladowania WYL. (domyslnie). Przy WL. - jak dotad animacja.
+   Pewnosc: srednio-wysoka (ta sama zasada co w 1.3.2, nowy renderer).
+
+6. Opis 2.0.0 poprawiony: to silnik LuKi + zmiany MIBFlow, nie "LuKa 1:1".
+   Paczka SOURCE zawiera teraz cale drzewo zrodel uzyte do budowy (bez sztywnych
+   sciezek); jedyny plik spoza paczki to fabryczny jar Audi (z repozytorium LuKi).
+
+KOLEJNOSC TESTU W AUCIE (kazdy krok osobno, Audio LuKa WYL. do kroku 4)
+1. Mapa CarPlay na VC + kilka razy wyjmij/wloz kabel (zostaje ostatnia klatka?).
+2. Strzalki WL./WYL. z MMI > Ustawienia CarPlay.
+3. Quick Menu (GEM: wlacz) - strzalki WYL. z menu: czy mignie strzalka Audi?
+4. Dopiero na koncu Audio LuKa WL. + restart MMI.

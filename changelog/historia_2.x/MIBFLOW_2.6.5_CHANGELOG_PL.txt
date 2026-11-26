@@ -1,0 +1,17 @@
+MIBFlow 2.6.5 BETA (P5092 / MU1329) - 2026-11-13
+Poprawka po audycie 13 do 2.6.4. Zmieniony jeden fragment Javy (straznik renderera Android Auto) i testy.
+Pliki natywne z 2.6.1. WSZYSTKO W AUCIE NIESPRAWDZONE (poza menu GEM i brakiem nanoTime - patrz nizej).
+
+NAPRAWIONE
+- Straznik AA (AaRendererWatch): w 2.6.4 zamrozony licznik klatek "ozywal" po 60 s, bo kod mylil wiek ostatniej
+  zmiany licznika ze skokiem zegara. Teraz skok zegara jest wykrywany po roznicy miedzy dwoma kolejnymi odczytami
+  zegara, a po skoku zachowany jest wiek zmierzony przy poprzednim odczycie. Zamrozony licznik zostaje martwy;
+  tylko NOWY licznik przywraca "zyje". Zrodlo bledu znalazl audyt: test na prawdziwym jarze.
+- Test straznika: 7 -> 13 kontrol (zamrozony 61 s = martwy; skok zegara do przodu i do tylu: zywy zostaje zywy,
+  zamrozony zostaje martwy; nowy licznik po skoku = zyje). Poprzednia logika oblewa 3 z nich.
+- Nowa kontrola przy skladaniu wydania (tools/api_check.py): kazde odwolanie do java/javax w naszych klasach musi
+  wystepowac tez w fabrycznym jarze Audi (ten dziala na J9 w aucie). Wykrywa System.nanoTime z 2.6.3, przepuszcza 2.6.4+.
+  Ograniczenie: to nie jest pelna lista API z auta, tylko "to, co uzywa fabryczny jar".
+
+Z AUTA (2.6.3): CarPlay, menu GEM po naprawie, Quick Menu na rolce dzialaja; plakietka bez tekstu bywa (znane).
+Reszta jak w 2.6.4 (menu GEM "screen MIBFlow main", brak nanoTime).

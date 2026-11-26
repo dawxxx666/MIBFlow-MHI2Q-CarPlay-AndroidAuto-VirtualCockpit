@@ -1,0 +1,16 @@
+MIBFlow 1.0.2-beta1 – wersja testowa (na bazie 1.0.1)
+
+Nowe (test)
+- GEM → MIBFlow → Testowe: dwie nowe pozycje „Mapa na VC”:
+  – „DALEJ (więcej mapy, test)” – iPhone dostaje mniejsze pole, w którym mapa jest
+    na pewno widoczna. Aplikacja nawigacyjna może wtedy oddalić mapę i pokazać więcej
+    okolicy (pomysł z projektu MHI2-Carplay-Maps dla VW: mniejsze pole = mapa dalej
+    i więcej szczegółów, większe pole = mapa bliżej i prostsza).
+  – „BLIŻEJ (test)” – większe pole: mapa bliżej i prostsza; brzegi mapy mogą wejść
+    pod zegary.
+  Działa w CarPlay, w trzech widokach zegarów (duży, Sport, Classic). CarPlay łączy
+  się ponownie sam. Powrót: „Strefy mapy: standard (domyślnie)” albo
+  „TESTY: wyłącz wszystkie”. Jak bardzo zmieni się mapa – zależy od aplikacji
+  (Apple Maps, Google Maps, Yanosik); trzeba sprawdzić w aucie.
+
+Wszystko z 1.0.1 bez zmian. Pliki natywne te same co w 1.0.1.

@@ -1,0 +1,45 @@
+MIBFlow 2.1.5 (P5092 / MU1329) - test gestosci VC (wiecej mapy w Yanosiku)
+==========================================================================
+
+Zawiera wszystko z 2.1.4 (baza LuKi 06.11). Pelny restart MMI po instalacji.
+
+CO USTALILEM (zanim cokolwiek zmienilem)
+ 1. Co dostaje iPhone dla VC (z kodu i z Twoich logow 022): 1440 x 542 px, 292 x 110 mm, czyli
+    ~125 ppi. To DOKLADNIE to samo co w ChairPlay (1440x540, 292x110 mm). Pola "scale" i
+    safeArea dla ekranu w ogole nie sa wysylane - safeArea siedzi tylko w "viewAreas"
+    (pelny widok: 780x294, Sport: 348x294, Klasyczny: 360x294 - w tym samym obrazie 1440x542).
+ 2. Przycinanie po naszej stronie: brak. Renderer rysuje cala klatke 1:1 na calym panelu
+    (logi: video 1440x542 w (0,26)); jedyny wyjatek to celowe przesuniecie 476 px w widoku
+    Sport z 2.1.3 (jak fabryka).
+ 3. Skad "bliska okolica": przy tej samej gestosci i tej samej kamerze aplikacji VC pokazuje
+    po prostu WĘZSZY wycinek tej samej mapy - okno w kokpicie to 780 px z 1440 (a w Sport 348 px),
+    reszta jest za zegarami. ChairPlay pokazuje cala szerokosc 1440 px. Dlatego w VC mapa
+    wyglada na bardziej przyblizona, mimo ze skala jest taka sama.
+    Wniosek: samo DPI nie jest "bledem", ale mozna sprawdzic, czy mniejsza gestosc
+    zmniejszy elementy i da wiecej widocznego terenu w oknie 780 px.
+ Pewnosc ustalen: wysoka dla punktow 1-2 (kod + logi), srednia dla punktu 3 (wniosek z geometrii;
+ auto rozstrzygnie).
+
+CO DODALEM (odwracalny profil testowy, GEM > Nawigacja MIBFlow)
+ - "VC gestosc dla telefonu: 100% (obecna, 292x110 mm)"  - domyslnie, nic sie nie zmienia
+ - "test +20% (350x132 mm)"  ~104 ppi
+ - "test +25% (365x138 mm)"  ~100 ppi
+ Zmieniane jest TYLKO deklarowane rozmiar fizyczny (piksele 1440x542, proporcje, safeArea i
+ widoki bez zmian). Glowny ekran CarPlay nie jest ruszany. Dziala od NOWEJ sesji CarPlay
+ (odepnij iPhone'a, 5 s, wepnij). Powrot: GEM > 100%.
+ Do logu (GEM > logi) trafia teraz linia "cluster display sent to phone: ... mm (profile N%), ppi"
+ - tam widac wartosci faktycznie wyslane po wszystkich przeliczeniach.
+ Pewnosc: srednia - kierunek jest sensowny (wiekszy mm przy tych samych pikselach = mniejsza
+ gestosc = aplikacje rysuja mniejsze elementy), ale to, czy Yanosik odda kamere i pokaze wiecej
+ ulic, zalezy od samej aplikacji.
+ RYZYKO do obserwacji: karty CarPlay (strzalka/ETA) liczone sa przez iOS w mm - przy +25% moga
+ zmienic uklad lub zniknac ("Undefined layout"). Jesli tak - wroc na 100% i daj znac.
+
+TEST W AUCIE (ten sam telefon, to samo miejsce, postoj, ten sam stan nawigacji)
+ Dla kazdego z 3 profili (100 / +20 / +25): wpiac telefon od nowa, zrobic zdjecie VC w
+ Yanosiku i Google Maps (pelny widok, potem Sport).
+ Oceniaj OSOBNO: (a) wielkosc napisow i ikon, (b) ile ulic widac, (c) czy karty/strzalki OK.
+ PASS: wiekszy obszar mapy, mniejsze ale czytelne elementy, proporcje OK, glowny ekran OK.
+ Jesli elementy mniejsze, a zasieg ten sam -> to autozoom aplikacji (nie geometria); wtedy
+ badamy sterowanie kamera Yanosika osobno, bez dalszego skalowania obrazu.
+Na koniec GEM > logi (z linia "cluster display sent to phone" dla kazdego profilu).

@@ -1,0 +1,65 @@
+MIBFlow 2.1.2 (P5092 / MU1329) - poprawki z testow 2.1.1
+==========================================================
+
+Zawiera wszystko z 2.1.1. Baza bez zmian: LuKa MHI2Q-2026-11-04 (8c738816; LuKa nie wydal nic nowszego).
+Po instalacji wymagany pelny restart MMI.
+
+1. Widok Sport / Klasyczny: auto na srodku malego okna
+   Problem: po View z pelnej mapy na Sport bylo widac kawalek mapy, ale nie miejsce, gdzie jest auto
+   (Apple Maps zostawial auto tam, gdzie bylo na pelnej mapie, czyli pod duzym zegarem).
+   Teraz po kazdej zmianie View MIBFlow pokazuje mape jeszcze raz, zeby telefon przelozyl auto
+   do nowego okna. Dotyczy tez nawigacji bez wyznaczonej trasy.
+   Opcja w GEM: "Po View: bez odswiezania" - gdyby jakas aplikacja (np. Yanosik) restartowala sie
+   przy kazdym View. Pewnosc: srednia - LuKa robi to samo przy innym ukladzie kart; w aucie do sprawdzenia.
+
+2. Karty ukryte -> mapa na srodku, nie przesunieta w prawo
+   Domyslnie nowy wariant adresu mapy bez kart (A). W GEM mozna przelaczyc na B (prosty) albo
+   C (LuKa, jak 2.1.1), gdyby A nie pomogl - zmiana dziala od razu, mozna porownac na postoju.
+   Pewnosc: srednia (zaleznie od tego, jak Apple Maps rozklada ten widok).
+
+3. Strzalki tylko na HUD, VC czyste (Twoje marzenie) - wersja 2
+   Quick Menu, wiersz STRZALKI, przelacza teraz po kolei: VC+HUD -> HUD -> WYL. -> VC+HUD.
+   Skad sie brala szara ramka w starym eksperymencie (logi): VC dostawal zestaw warstw "bez
+   nawigacji" (sama mapa), a jednoczesnie wiedzial, ze jest manewr - brakowalo mu warstw ramki,
+   wiec rysowal pusta szara ramke.
+   Wersja 2: VC dostaje normalny zestaw warstw nawigacji (jak przy VC+HUD), ale strzalka
+   i czarne tlo ramki sa w pelni przezroczyste - to ten sam obraz, ktory VC pokazuje miedzy
+   manewrami, kiedy sam chowa ramke. HUD dostaje dane tak samo jak przy VC+HUD.
+   Karty CarPlay moga sie wtedy pokazywac (przy "Ukryte" tez, bo na VC nie ma strzalek).
+   Pewnosc: srednia - opiera sie na tym, ze miedzy manewrami ramki nie ma; potwierdzi auto.
+   WERSJA 3 (GEM, "mocna blokada ramki"): dodatkowo MMI mowi zegarom wprost, ze zadnego okienka
+   manewru nie ma (tak, jakby nawigacja Audi nie miala nic do pokazania) i gasi wszystkie trzy
+   warstwy okienka, takze fabryczna strzalke Audi. Dane trasy dla HUD ida dalej tak samo.
+   Jesli w wersji 2 zostanie ramka, przelacz na 3. Stara wersja 1 zostala do porownania.
+   Pewnosc wersji 3: niska-srednia - nie wiadomo, czy HUD nie bierze obrazu z tego samego okienka.
+
+4. Szybsze otwieranie Quick Menu
+   Przytrzymanie rolki 0,35 s zamiast 0,5 s (calosc ok. 0,55 s zamiast 0,7 s).
+   W GEM mozna wrocic do 0,5 s, gdyby krotkie klikniecie (info o trasie) otwieralo menu.
+
+5. Mapa Audi nie zmienia przyblizenia pod mapa CarPlay
+   Z logow: gdy na VC jest mapa CarPlay, ukryta mapa Audi zmieniala skale sama (automatyczne
+   przyblizanie nawigacji Audi), a nie od rolki. Teraz MIBFlow zapamietuje przyblizenie mapy Audi,
+   gdy wchodzi mapa CarPlay, i przywraca je, gdy wraca mapa Audi (Quick Menu MAPA VC: AUDI albo
+   koniec CarPlay). Przy wybranej w Quick Menu mapie AUDI rolka przybliza teraz mape Audi.
+   Pewnosc: srednia.
+
+6. Strzalki dla aplikacji, ktore nie podaja typu skrzyzowania
+   Niektore aplikacje (zgloszenie u LuKi, Baidu) nie wysylaja typu skrzyzowania i strzalka byla
+   zawsze prosto. Teraz brak tej informacji = zwykle skrzyzowanie (albo rondo, gdy manewr to zjazd
+   z ronda). Apple Maps podaje ten typ zawsze - bez zmian.
+
+TEST W AUCIE
+1. Bez trasy: pelna mapa -> View Sport -> View Klasyczny -> pelna. Czy auto jest widoczne w kazdym
+   widoku? Zdjecie Sport.
+2. To samo z Yanosikiem (trasa). Czy Yanosik sie restartuje przy View? Jesli tak -> GEM
+   "Po View: bez odswiezania" i daj znac.
+3. Karty UKRYTE + trasa w Apple Maps: czy mapa jest na srodku? Jesli nie -> GEM wariant B, potem C.
+   Zdjecie kazdego wariantu.
+4. Quick Menu STRZALKI -> HUD: zdjecie VC i HUD. Czy VC czyste? Czy HUD pokazuje strzalki?
+   Jesli na VC zostaje ramka -> GEM "Wskazowki tylko na HUD - wersja 3 (mocna blokada ramki)",
+   zdjecie VC i HUD. Jesli HUD wtedy zgasnie - zapisz logi, to tez wazna informacja.
+5. Quick Menu: czy otwiera sie szybciej? Czy krotkie klikniecie nadal przelacza info o trasie?
+6. Quick Menu MAPA VC: AUDI -> czy mapa Audi ma takie przyblizenie jak przed CarPlay?
+   Rolka na mapie Audi przybliza mape Audi?
+Na koniec GEM > logi.

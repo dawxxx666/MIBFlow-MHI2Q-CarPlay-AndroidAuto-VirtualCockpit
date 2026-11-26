@@ -1,0 +1,71 @@
+MIBFlow 1.0.1 – zmiany od 1.0
+
+Najważniejsze
+- Mapa z iPhone'a na zegarach (VC) na czystym MMI. Instalator 1.0 otwierał w zaporze
+  MMI port 6031 (nim iPhone wysyła mapę na zegary) tylko wtedy, gdy wcześniej poszerzył
+  go inny mod. Na fabrycznej zaporze (czyste MMI albo MMI po odinstalowanym MIBSI)
+  port zostawał zamknięty: strzałki działały, a mapa telefonu na zegarach była czarna,
+  choć instalacja kończyła się „DONE”. Teraz instalator otwiera porty 6031 (mapa VC)
+  i 6032 (dźwięk Apple Music) przy każdej znanej postaci reguły (fabrycznej i po innych
+  modach). Sprawdza to przed jakąkolwiek zmianą – jeśli reguła ma nieznaną postać,
+  zatrzymuje się i nic nie zmienia. Odinstalowanie przywraca zaporę sprzed MIBFlow.
+  Nowa zapora działa po restarcie MMI.
+  Masz 1.0 i czarną mapę telefonu na zegarach? Zaktualizuj do 1.0.1 i zrób restart MMI.
+
+- Android Auto: mapa na zegarach zmienia kolor dzień/noc od razu, gdy MMI przełączy się
+  na dzień albo noc (np. po włączeniu świateł) – jak w MIBSI. Przy motywie AUTO (domyślnie)
+  MIBFlow zostawia wybór koloru telefonowi; wcześniej narzucał kolor ustalony przy
+  podłączeniu telefonu i trzymał go do końca połączenia. Ręczne „zawsze DZIEŃ / NOC”
+  i „Mapa AA na zegarach: zawsze ciemna” działają jak dotąd.
+
+Nowe
+- GEM → MIBFlow → „STAN: co jest włączone”: linia „Firewall TCP 6031 (CarPlay map on VC)” – czy port mapy
+  jest otwarty teraz i czy będzie po restarcie MMI.
+- Log CarPlay mówi wprost, czy mapa z telefonu dotarła na zegary: „VIDEO_FIRST” (pierwszy
+  obraz po X ms) albo „VIDEO_NONE” (25 s bez obrazu, z możliwymi przyczynami). Tylko
+  diagnostyka – niczego nie przełącza.
+- Zapis logów z GEM: najpierw zapisuje rzeczy najważniejsze (stan zapory, pliki zapory,
+  zrzuty awarii procesu CarPlay, do 8 MB), dopiero potem długie logi systemowe. Logi
+  przerwane w połowie i tak mają to, co potrzebne do diagnozy.
+- Aktualizacja i ponowna instalacja zostawiają wybrany język menu GEM (angielski
+  nie wraca już do polskiego).
+- Log instalacji na karcie SD. Każda instalacja i aktualizacja (M.I.B. → Run Custom Script
+  oraz GEM → MIBFlow → Serwis → Aktualizacja MIBFlow z SD) zapisuje na karcie folder
+  MIBFlow_logs z plikiem install_<data>_OK.txt albo install_<data>_FAILED.txt.
+  W pliku jest wszystko, co widać na ekranie; przy błędzie także stan instalatora,
+  wolne miejsce i zawartość karty. Działa także wtedy, gdy MIBFlow nie zostało zainstalowane.
+- Quick Menu „MAPA VC: TELEFON / AUDI” jest zapamiętywane – wybór zostaje po odłączeniu
+  telefonu i po restarcie MMI (wspólne dla CarPlay i Android Auto).
+  „Przywróć ustawienia zalecane” i odinstalowanie wracają do mapy telefonu.
+- Strona stanu w GEM pokazuje zapamiętaną mapę Quick Menu (AUDI / PHONE).
+- Dokładniejszy log trasy CarPlay (bez trybu szczegółowego).
+- Instalacja po MIBSI: instalator sam odtwarza kopię fabryczną dio_manager.json
+  (znany plik P5092/MU1329), ale tylko gdy zmienione są wyłącznie listy komunikatów
+  nawigacji. W każdym innym przypadku dalej odmawia.
+- Gdy MIBSI jest nadal zainstalowany i działa, instalator zawsze odmawia i po polsku
+  mówi, co zrobić. Same pozostałości po odinstalowanym MIBSI nie blokują instalacji.
+- Gdy instalację blokuje inna modyfikacja, instalator pisze po polsku, że nic nie
+  zostało zmienione i co zrobić.
+- Logi zapisywane z GEM trafiają do folderu MIBFlow_logs (001, 002, ...) zamiast carplay_logs.
+- Instalacja na zainstalowaną LuKę (bez jej odinstalowywania). Odinstalowanie MIBFlow
+  przywraca stan fabryczny (sprzed LuKi); powrót do LuKi = odinstaluj MIBFlow
+  i zainstaluj paczkę LuKi.
+
+Poprawione
+- Logi w pamięci MMI rosły bez końca (przycinanie nie działało na /tmp MMI) – teraz
+  log jest kopiowany do pliku .1 i czyszczony; gdy kopia się nie uda, log zostaje.
+- Wybór mapy TEL/AUDI jest od razu zapisywany na pamięć MMI i pamiętany także przy
+  bardzo szybkim ponownym połączeniu telefonu.
+- Wykrzyknik nieodebranego połączenia przy telefonie na zegarach (CarPlay) pokazuje tylko
+  połączenia nieodebrane w trakcie bieżącego połączenia z telefonem. Po odłączeniu
+  telefonu albo restarcie MMI stare nieodebrane są uznane za widziane.
+  Ograniczenie: samo obejrzenie listy połączeń na zegarach nie kasuje „!”.
+- Log trasy: diagnostyka nie zmienia już obsługi nazwy aplikacji nawigacyjnej przy
+  resecie trasy (poprawka po audycie).
+
+Znane, do dalszej diagnozy
+- Proces CarPlay potrafi się wyłożyć przy zamykaniu po opcji Quick Menu „więcej mapy”
+  (restart połączenia). Telefon łączy się ponownie sam; zapis logów z GEM zbiera teraz
+  zrzut awarii, żeby ustalić przyczynę.
+
+Zmienione pliki natywne: hook Android Auto (motyw mapy na zegarach).

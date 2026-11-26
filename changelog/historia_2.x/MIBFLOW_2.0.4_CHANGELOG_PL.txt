@@ -1,0 +1,34 @@
+MIBFlow 2.0.4 (P5092 / MU1329) - poprawki po audycie 2.0.3
+==========================================================
+
+Zawiera wszystko z 2.0.3. Zmiany dotycza tylko wiarygodnosci diagnostyki i
+obslugi bledow - zachowanie mapy, strzalek i menu jest takie samo jak w 2.0.3.
+
+1. "Diagnostyka obrazu VC" nie powie "OK" na podstawie starych danych
+   Ocena opiera sie teraz na PRZYROSCIE licznikow: dwa odczyty w odstepie 4 s
+   (w czarnej skrzynce: porownanie z poprzednim zapisem sprzed ok. 1 min).
+   Rozroznia: brak danych (raport nie dziala) / brak nowych klatek (obraz stoi
+   albo mapa sie nie rusza) / klatki przychodza, ale renderer ich nie pokazuje /
+   OK z liczba nowych klatek. Pewnosc: wysoka.
+
+2. Quick Menu: nieudane wylaczenie strzalek jest widoczne
+   Po probie "Strzalki: WYL." stan jest sprawdzany. Niepowodzenie trafia do logu
+   i do diagnostyki ("Ostatnia akcja Quick Menu: ... = FAILED"). Przelacznik nie
+   jest ponawiany automatycznie (zeby przypadkiem nie wlaczyc strzalek z powrotem).
+
+3. "Odswiez mape" czeka na prawdziwa pelna klatke z telefonu
+   Sukces = klatka kluczowa (IDR) faktycznie odebrana, nie tylko przyjeta prosba.
+   Do 5 prosb, po kazdej 2 s czekania. Wynik widac w diagnostyce:
+   keyframe-received / no-keyframe-after-5 / request-error / dropped-new-session.
+   To nadal NIE gwarantuje odzyskania mapy - pokazuje, czy telefon odpowiedzial.
+
+4. Diagnostyka pokazuje, KTORY program strzalek/menu naprawde dziala
+   (OBECNY z 1.3.4 czy CZERWONY), sprawdzone suma pliku - wazne przy zglaszaniu bledow.
+
+KOLEJNOSC TESTU W AUCIE (kazdy krok osobno; po kazdym "Diagnostyka obrazu VC")
+1. Mapa + wyjmij/wloz kabel (OBECNY program strzalek, Audio LuKa WYL.).
+2. Strzalki WYL./WL. z MMI > Ustawienia CarPlay - czy ramka na zegarach znika od razu
+   (film 014: ok. 20 s)?
+3. To samo z Quick Menu (OBECNY wyglad).
+4. Kroki 2-3 jeszcze raz na CZERWONYM (to inny program strzalek).
+5. Ekran ladowania, na koncu Audio LuKa.

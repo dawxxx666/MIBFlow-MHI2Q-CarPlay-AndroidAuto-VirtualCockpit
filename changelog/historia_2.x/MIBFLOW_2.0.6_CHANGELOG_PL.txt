@@ -1,0 +1,51 @@
+MIBFlow 2.0.6 (P5092 / MU1329) - poprawki po audycie 2.0.5
+==========================================================
+
+Zawiera wszystko z 2.0.5. Zmiany tylko w Javie i skrypcie diagnostyki; programy
+natywne (hooki, renderery) sa IDENTYCZNE jak w 2.0.5. Zachowanie mapy, strzalek
+i menu bez zmian. Ramka z filmu 014 NADAL nie jest naprawiona - 2.0.6 ma
+wiarygodnie zmierzyc, co i kiedy znika, zeby nastepna wersja ja naprawila.
+
+1. Pomiar wylaczenia strzalek patrzy na to, co NAPRAWDE jest na zegarach
+   2.0.5 bral stan "nawigacja aktywna", ktory LuKa celowo trzyma WLACZONY az
+   zegary same schowaja ramke - wiec nie odroznial strzalek od ramki.
+   Teraz mierzone osobno (czas w ms od wybrania WYL.):
+   - strzalki na VC: przezroczystosc warstwy 98 faktycznie wyslana do zegarow
+     + renderer potwierdzil narysowane piksele + Quick Menu nie zajmuje warstwy,
+   - czarne tlo ramki (warstwy 101/102, tez faktycznie wyslane),
+   - ramka wg zegarow (Fct44 - zegary same mowia, ze pokazuja okno),
+   - dwa stany LOGICZNE, nazwane wprost: prowadzenie w Javie i "LuKa trzyma
+     widok do Fct44".
+   Stan poczatkowy zapisywany PRZED zmiana ustawienia (nic nie umknie) + czas
+   samej obslugi ustawienia. Jesli strzalki wroca po zamknieciu Quick Menu,
+   pomiar to wychwyci (czeka na ich ponowne znikniecie).
+   Pewnosc: wysoka dla tego, co MIBFlow wysyla do zegarow; to, co zegar rysuje
+   sam od siebie, widac tylko przez Fct44.
+
+2. Starszy pomiar nie nadpisze nowszego
+   Wynik moze zapisac tylko najnowszy pomiar (sprawdzenie i zapis razem, pod
+   blokada, osobny plik tymczasowy). WYL. -> WL. konczy pomiar jako CANCELLED_ON,
+   zmiana sesji telefonu jako SESSION_ENDED. Pewnosc: wysoka.
+
+3. Diagnostyka sprawdza swiezosc WSZYSTKICH danych przed ocena przyczyny
+   Java zapisuje stan co 5 s (wczesniej tylko przy zmianie). Nieaktualne dane
+   Javy, hooka albo renderera = "NIE MOZNA OCENIC" - zanim padnie jakakolwiek
+   przyczyna. Uwaga: hook zapisuje stan tylko gdy dostaje klatki, wiec gdy obraz
+   stanie, diagnoza brzmi "hook nie zapisal stanu od X s - brak klatek albo raport
+   nie dziala" + ostatni znany stan (bez zgadywania). "Ta sama sesja" przemianowane
+   na "ten sam strumien hooka (gen)", bo tylko to jest sprawdzane.
+
+4. Program strzalek: brak zgloszenia = "NIEPOTWIERDZONY", bez zgadywania
+   Tylko CZERWONY program od 2.0.5 sam sie zglasza. Brak zgloszenia nie oznacza
+   juz "OBECNY z 1.3.4" - pokazane jako NIEPOTWIERDZONY.
+
+TEST W AUCIE - JEDEN, KONTROLOWANY (najwazniejszy)
+Przygotowanie: OBECNY wyglad Quick Menu, Audio LuKa WYL., telefon na kablu.
+1. Wlacz prowadzenie do celu w Mapach Apple/Google, poczekaj az strzalka jest na zegarach.
+2. Wlacz nagrywanie filmu telefonem: zegary + ekran MMI w kadrze.
+3. Powiedz na glos / pokaz palcem moment wybrania, potem MMI > Ustawienia CarPlay >
+   Strzalki WYL.
+4. Nagrywaj 40 s bez dotykania niczego.
+5. GEM > "Diagnostyka obrazu VC" (punkt 10), potem GEM > logi.
+6. Przyslij film + logi. Porownamy czasy z filmu z punktem 10.
+Potem (osobno, tez z filmem): to samo z Quick Menu.

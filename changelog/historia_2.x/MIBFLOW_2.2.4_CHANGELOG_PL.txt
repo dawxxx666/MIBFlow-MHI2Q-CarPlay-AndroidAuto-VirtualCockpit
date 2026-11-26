@@ -1,0 +1,16 @@
+MIBFlow 2.2.4 (2026-11-11) - baza LuKa 10.11 (219bf3ae)
+
+Zmiany:
+- Po View na pelny ekran: stabilniejsza poprawka wyrownania karty z 2.2.3. Adres sceny zmienia tylko
+  opoznione odswiezenie po View (forma z "&showCompass=no" albo bez). Wszystkie inne odswiezenia
+  (start/koniec prowadzenia, prosby telefonu) wysylaja dokladnie to, co jest na ekranie, wiec scena
+  nie jest niepotrzebnie przebudowywana. W aucie jeszcze nie sprawdzone (2.2.3 nie bylo testowane).
+- Usuniete opcje "VC gestosc dla telefonu" (100/120/125/150/200%). Test w aucie: brak widocznej roznicy
+  (telefon ignoruje rozmiar fizyczny ekranu zegarow). Instalator przywraca 100%.
+  Gestosc CarPlay na ekranie GLOWNYM (ekran "Ekran" w GEM) zostaje.
+
+Wyjasnienie (bez zmian w kodzie): puste zielone plakietki u gory mapy na zegarach przy nawigacji
+Google Maps to karta manewru Google bez tekstu (start trasy, przeliczanie). Rysuje ja telefon.
+Kto nie chce kart w malych widokach: GEM > MIBFlow > Nawigacja > "Male widoki VC: tylko mapa".
+
+W aucie: NIE sprawdzone.

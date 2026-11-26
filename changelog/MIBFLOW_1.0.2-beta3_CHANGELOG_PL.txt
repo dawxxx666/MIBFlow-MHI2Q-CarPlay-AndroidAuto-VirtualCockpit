@@ -1,0 +1,11 @@
+MIBFlow 1.0.2-beta3 – wersja testowa
+
+Poprawione
+- Android Auto, widok Sport na zegarach: mapa pokazywała tylko okolicę, bez pozycji auta
+  (auto było schowane pod środkowym zegarem). Okienko mapy, które dostaje telefon, jest
+  teraz w lewej części, obok obrotomierza – tam, gdzie mapę widać. Dotyczy też ustawień
+  „Układ mapy AA: niżej” z GEM (instalator poprawia je sam przy aktualizacji).
+
+Plus wszystko z 1.0.2-beta2 (motyw bez ponownego łączenia Android Auto) i 1.0.2-beta1
+(test „Mapa na VC: DALEJ / BLIŻEJ”).
+Zmienione pliki natywne: hook Android Auto.

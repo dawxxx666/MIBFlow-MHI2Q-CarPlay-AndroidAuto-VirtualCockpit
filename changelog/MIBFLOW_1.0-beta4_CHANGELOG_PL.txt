@@ -1,0 +1,42 @@
+MIBFlow 1.0 beta4 (P5092 / MU1329) - 2026-11-15
+Zmiany po niezaleznym audycie beta3 i po przegladzie kamgurgul/mib2q-carplay. Wymaga nowego budowania natywnego
+(hook Android Auto), bo dochodzi opcja ukrycia karty zakretu telefonu.
+
+Instalator (po audycie):
+- Przed jakakolwiek zmiana instalator porownuje pliki z karty z lista sum (MIBFLOW_PAYLOAD.cksum, cksum jak reszta
+  instalatora). Uszkodzony lub zmieniony plik na karcie = instalacja sie zatrzymuje z komunikatem, nic nie zostaje zmienione.
+  Dodatkowo kazdy skopiowany plik jest porownywana ze zrodlem po zapisie (blad karty / flasha).
+- Aktualizacja menu GEM jest atomowa: stare menu i plik esd zostaja odlozone na bok i wracaja, jesli cos sie nie uda
+  (wczesniej stary katalog byl kasowany przed wgraniem nowego).
+- Rollback obejmuje teraz tez znacznik mibflow_eta.on, a znacznik wersji publicznej jest ustawiany dopiero po
+  zrobieniu snapshotu (w transakcji).
+- Bez zmian, zgodnie z Twoja decyzja: "Wiecej mapy", dodatki, drugi manewr i strefy mapy wracaja do domyslnych przy
+  instalacji/aktualizacji (bezpiecznik).
+
+Menu GEM:
+- "Ekran i dzwiek" rozdzielone na dwa ekrany: GEM > MIBFlow > Ekran oraz Dzwiek.
+- W ekranie "Ekran" wrocilo DPI Android Auto dla ekranu MMI (srodek): Stock / 202x95 / 220x103 / 240x112 / 260x122 /
+  280x131 mm - tak jak rozmiar CarPlay, wieksza liczba = mniejsze elementy (profile z FIX7; ten mechanizm dzialal w aucie).
+  Dziala przez zalatke w stockowej klasie AndroidAuto2DSIManager; AA laczy sie ponownie sam. Rozmiar elementow na zegarach (VC) 125/105/90
+  zostaje TYLKO w ekranie Android Auto i Quick Menu (wczesniej zdublowany w Ekran - usuniete).
+
+Android Auto - zaufalismy kamgurgul/mib2q-carplay 1.5 (jego opcje "car test pending" tez wchodza):
+- Nowe kodowanie UiConfig (marginesy 270/270/240/240 wokol okna 1440x540, safe area wzgledem okna): ma naprawiac
+  mape Yandexa przesunieta poza srodek. Stare kodowanie wraca przez plik aa_cluster.uiconfig_legacy.
+- Nowe presety widokow: dolny margines 176 we wszystkich trzech (ETA nie chowa sie za pasem nazwy ulicy w Sport).
+  Nasze poziomy "mapa nizej" AA przeliczone od nowych presetow: 48 px = 145/128, 80 px = 177/96 (Sport 126/158, 128/96).
+- Jego test aa_uiconfig_test.c przechodzi na naszym drzewie. Czesc "Q7" (inne liczby ukladu fabrycznego) nie jest
+  zasilana przez nasza Jave - na B9 uzywane sa liczby B9, tak jak dotad.
+
+Nowe:
+- Android Auto: opcja "ukryj karte zakretu telefonu" (GEM > Android Auto). Gdy prowadzenie jest wlaczone, aplikacja
+  mapowa na zegarach nie rysuje swojej karty - zostaja strzalki auta. Pomysl i kodowanie pola UiConfig z projektu
+  kamgurgul/mib2q-carplay (issue #56, test na A4 B9 u autora tamtego zmiany). Dziala od polaczenia telefonu, dlatego
+  akcja sama restartuje sesje AA. Wymaga nowego hooka AA (beta4).
+
+Beta3 bez zmian, wiec nadal obowiazuje (wszystko jeszcze do sprawdzenia w aucie): +15/+25/+33/+40% mapy, mapa nizej
+48/80 px, Quick Menu z 8 pozycjami (maly widok, dodatki), logi MIBFlow DIAG i MIBFlowCancelDiag.
+
+Znane, jeszcze nie naprawione (bez zmian): chwilowa mapa Audi w prawej czesci zegara przy trasie; "Anuluj prowadzenie
+do celu" z VC nie dziala z CarPlay (tylko logi); mozliwe zacinanie mapy AA (potrzebne logi zaraz po zawieszeniu).
+Wszystko powyzej sprawdzone testami na hoscie, w aucie jeszcze nie.

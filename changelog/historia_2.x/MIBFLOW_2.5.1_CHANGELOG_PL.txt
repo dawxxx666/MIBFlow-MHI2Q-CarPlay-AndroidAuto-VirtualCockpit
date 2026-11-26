@@ -1,0 +1,76 @@
+MIBFlow 2.5.1 BETA (P5092 / MU1329) - 2026-11-13
+Baza: LuKa main 2026-11-11 (91e301df) + warstwa MIBFlow + Android Auto (kod kamgurgul, GPL-3.0).
+
+W AUCIE: NIE SPRAWDZONE. Na systemie auta (QNX): NIE SPRAWDZONE. To wersja beta do testu na postoju.
+
+TEST 2.5.0 W AUCIE (2026-11-13, iPhone): mapa CarPlay na zegarach dziala z nowa zapora ekranu.
+Zgloszone: (1) po widoku Sport i powrocie na pelny ekran plakietka znow z boku mimo "srodek";
+(2) zaraz po ustawieniu trasy pierwsza plakietka bywa przez chwile pusta. Android: jeszcze nie testowany.
+
+NOWE W 2.5.1
+- Plakietka po zmianie widoku (proba nr 3, W AUCIE NIESPRAWDZONA): po powrocie na pelny ekran mod
+  najpierw na ok. 0,4 s ustawia plakietke z innej strony, a potem tak, jak wybrales. Powod: w aucie
+  widac bylo, ze iPhone przestawia plakietke od razu tylko wtedy, gdy ustawienie NAPRAWDE sie zmienia
+  (np. bok -> srodek w Quick Menu). Poprzednia proba (2.2.3) tego nie robila. Mozliwy krotki "skok" plakietki.
+- Pusta plakietka zaraz po starcie trasy: BEZ ZMIAN. Rysuje ja iPhone, zanim dostanie pierwszy manewr;
+  nie mam sprawdzonej poprawki. 
+- GEM > Android Auto MIBFlow: STAN - wiersz "Screen slot" mowi teraz tylko to, co wie:
+  "port BUSY / FREE", bez "OK" (uwaga z audytu).
+
+ANDROID AUTO - WERSJA DOCELOWA (W AUCIE NIESPRAWDZONA; Android Auto nie byl jeszcze w ogole testowany w aucie)
+- Android Auto MIBFlow jest WLACZONE od razu po instalacji. Nie trzeba nic wlaczac w GEM.
+  Wylacznik awaryjny zostaje: GEM > Android Auto MIBFlow: WYL. Ten wybor przetrwa aktualizacje.
+  Uwaga: aktualizacja z 2.4.0 / 2.5.0 wlacza Android Auto jeden raz (tam bylo domyslnie wylaczone
+  i nie da sie odroznic "nie ruszane" od "wylaczone").
+- Mapa Android Auto na zegarach slucha zwyklego ustawienia w MMI (Ustawienia CarPlay > mapa telefonu
+  na zegarach) i dziala OD RAZU, w obie strony, bez przepinania telefonu (do ok. 15 s).
+  Pozycje GEM "Mapa AA na zegarach" zostaja jako serwisowe i sa nadrzedne.
+- Tryb bezpieczny (tylko Android Auto): jesli obraz AA na zegarach 3 razy z rzedu konczy sie zaraz po
+  starcie, mod przestaje probowac do nastepnego podlaczenia telefonu i oddaje zegary. "Ekran zajety"
+  nie liczy sie jako awaria. Widac to w GEM > Android Auto MIBFlow: STAN.
+- Strzalki VC + HUD dla Android Auto: tym samym ustawieniem MMI co dla CarPlay (bez zmian).
+- NIE MA jeszcze: Quick Menu dla Android Auto (wymaga sprawdzenia klawiszy w aucie).
+
+Z 2.5.0 (bez zmian):
+CO SIE ZMIENILO (tylko zabezpieczenie ekranu zegarow, zero zmian w wygladzie i funkcjach)
+- Nowy maly program mibflow_slot. Obraz z telefonu na zegarach (CarPlay i Android Auto) startuje
+  wylacznie przez niego: program zajmuje port 127.0.0.1:19899 i dopiero potem staje sie rendererem.
+  Drugi renderer nie wystartuje, dopoki port jest zajety. System zwalnia port sam, gdy zniknie
+  ostatni proces, ktory go trzyma.
+- Usunieta blokada katalogowa /tmp/aa_slot.lock z 2.4.0 (blad z audytu 6: dwa monitory mogly
+  jednoczesnie "odzyskac" blokade po awarii).
+- Plik /tmp/aa_altscreen.active decyduje juz tylko o PIERWSZENSTWIE (Android Auto przed CarPlay,
+  gdy telefon z Androidem jest podlaczony). Pomylka w pierwszenstwie = ponowna proba, nie drugi obraz.
+- Brak programu mibflow_slot = obraz z telefonu na zegarach nie startuje wcale (strzalki dzialaja).
+- GEM > Android Auto MIBFlow: STAN pokazuje teraz wiersz "Screen slot": zywa kontrola, czy
+  dzialajacy renderer faktycznie trzyma port.
+
+CO POKAZALY TESTY NA KOMPUTERZE (prawdziwy program C skompilowany na komputerze, atrapy rendererow)
+- Program: drugi chetny dostaje "zajete" i NIE jest uruchamiany; po zabiciu wlasciciela port wolny
+  od razu; blad uruchomienia zwalnia port; 25 rund po 12 rownoczesnych startow - zawsze dokladnie jeden.
+- Proces potomny, ktory odziedziczyl port, trzyma go do swojego konca: to OPOZNIA powrot obrazu,
+  nie pozwala na dwa obrazy.
+- Przelaczenia CarPlay <-> Android Auto: 67 kontroli. W kazdym scenariuszu sprawdzane sa trzy rzeczy:
+  oba renderery nigdy nie dzialaja razem, startuje WLASCIWY, i wraca w czasie:
+  AA do 20 s od podlaczenia, CarPlay do 30 s od odlaczenia, po awarii / szybkim przepieciu do 40 s.
+- Test kontrolny: z atrapa programu, ktora NIE zajmuje portu, testy wykrywaja nakladanie
+  (2 scenariusze padaja). Pozostale scenariusze przechodza takze wtedy, bo chroni je sama regula
+  pierwszenstwa - czyli port jest druga, niezalezna zapora.
+
+ZNANE OGRANICZENIA
+- Szybkie przepiecie telefonu z Androidem: stary monitor moze zatrzymac renderer nowej sesji.
+  Obraz wraca sam (w tescie do 40 s). 
+- Gdy system nie odpowiada na pytania o procesy (pidin), przejecie ekranu przez Android Auto czeka,
+  az zacznie odpowiadac. W tym czasie zostaje poprzedni obraz.
+- Renderer, ktory sam zamknalby odziedziczony port, stracilby ochrone. Na komputerze tego nie da sie
+  sprawdzic dla prawdziwych rendererow - sluzy do tego wiersz "Screen slot" w GEM.
+
+DO SPRAWDZENIA W AUCIE (na postoju)
+A. iPhone: mapa CarPlay na zegarach jak dotad?
+A2. Przy dzialajacej mapie: GEM > Android Auto MIBFlow: STAN -> "Screen slot: HELD ... (OK)"?
+B. iPhone: strzalki VC + HUD, Quick Menu, przelaczanie widokow bez zmian?
+C. GEM: Android Auto MIBFlow WL., restart MMI, telefon z Androidem: AA startuje? mapa na zegarach?
+   strzalki? Wtedy znow STAN -> "Screen slot: HELD"?
+D. Android -> odlaczyc -> iPhone: mapa CarPlay wraca?
+E. Trzy szybkie przepiecia Androida: obraz wraca sam?
+F. Android Auto MIBFlow WYL.: Android dziala po fabrycznemu?

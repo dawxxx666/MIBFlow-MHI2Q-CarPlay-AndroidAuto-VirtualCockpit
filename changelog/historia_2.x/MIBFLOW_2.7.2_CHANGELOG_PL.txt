@@ -1,0 +1,46 @@
+MIBFlow 2.7.2 BETA (P5092 / MU1329) - 2026-11-14   (wydanie poprawione po audycie; zawiera niewydana 2.7.1)
+
+POPRAWKI PO AUDYCIE (tylko Java i skrypty, natywne bez zmian)
+- Ponowne laczenie przypisane do sesji: Quick Menu zapamietuje proces telefonu z chwili klikniecia; jesli telefon
+  w miedzyczasie polaczyl sie od nowa, nowa sesja NIE jest zatrzymywana. Podczas trwajacego restartu kolejne
+  klikniecia nie planuja nastepnego (ustawienie i tak jest zapisane).
+- Nieudane zatrzymanie procesu jest zglaszane jako blad (wczesniej skrypt pisal "restarting" i konczyl sukcesem);
+  skrypt czeka do 6 s i rozroznia: zatrzymany / nadal dziala / nie udalo sie.
+- Motyw z GEM: rekord motywu dla mapy AA zapisywany PRZED restartem (AUTO = ostatni stan MMI), wiec nowa sesja AA
+  dostaje juz nowy motyw. Rekord nadpisywany w miejscu (bez obcinania); AUTO bez znanego stanu MMI = ciemna.
+DRUGI AUDYT
+- Quick Menu restartuje telefon TYLKO gdy zna proces sesji z chwili klikniecia (inaczej log OWNER_UNKNOWN, ustawienie
+  zapisane, dziala po nastepnym polaczeniu). Reczne "Polacz ponownie" w GEM dziala jak dotad.
+- Proces, ktory po 6 s nadal dziala = blad (kod != 0). Gdy pidin nie odpowiada: UNKNOWN, zaden sygnal nie jest wysylany.
+- GEM Status pokazuje motyw (AUTO/day/night) i stan bezpiecznika mapy AA.
+- Testy da sie uruchomic z paczki SOURCE (instrukcja w README_SOURCE_PL.txt).
+
+Po tescie Android Auto (logi 038: AA dziala, menu otwiera/zamyka sie dobrze).
+
+MOTYW DZIEN / NOC (CarPlay i Android Auto)
+- AUTO (domyslnie) = dokladnie jak dotad: telefon dostaje dzien/noc z MMI.
+- Recznie: zawsze DZIEN albo zawsze NOC. Quick Menu (wiersz MOTYW) albo GEM (ekrany CarPlay i Android_Auto).
+- CarPlay: zmiana dziala od razu. Android Auto: ekran glowny od razu; mapa na zegarach bierze motyw przy polaczeniu,
+  wiec AA laczy sie ponownie sam.
+- Mapa AA na zegarach w dzien jasna (kod kamgurgula, GPL-3.0: NightDayModeHandler przekazuje dzien/noc).
+  Bezpiecznik w GEM: "Mapa AA na zegarach: zawsze ciemna" (u tworcow jasny motyw bywal przyczyna awarii AA).
+
+QUICK MENU (dluga rolka)
+- CarPlay: MAPA VC, STRZALKI, KARTY, POZ. KART (dawniej "UKLAD"), GDY DALEKO, MOTYW (6 wierszy).
+- Android Auto: MAPA VC, STRZALKI, MOTYW, ROZMIAR, UKLAD (5 wierszy).
+  ROZMIAR: standard / mniejsze / najmniejsze (125/105/90 dpi; mniejsze = wiecej mapy).
+  UKLAD: standard / nizej (auto nizej na ekranie, wiecej drogi przed nim).
+  Po zmianie ROZMIARU / UKLADU (i MOTYWU) Android Auto laczy sie ponownie sam.
+
+GEM
+- Android_Auto MIBFlow: motyw, bezpiecznik ciemnej mapy, rozmiar, uklad, "Polacz AA ponownie".
+- CarPlay MIBFlow: motyw.
+- Testowe MIBFlow (CarPlay, niesprawdzone): A wiecej mapy, B rozmiar fizyczny, C drugi manewr (tylko CarPlay),
+  D uklad mapy (standard / nizej / z karty SD: mibflow_safe_wide.txt / _classic.txt / _sport.txt, "x y w h").
+  Po zmianie A, B, D CarPlay laczy sie ponownie sam; jest tez "Polacz CarPlay ponownie".
+- Ponowne polaczenie = zatrzymanie procesu telefonu; MMI sam go uruchamia i resetuje port USB.
+  Jesli telefon nie wroci w 20 s: odepnij, odczekaj 5 s, podepnij.
+
+Klatki: bez zmian 30/s (zegary pokazuja najwyzej 30; 60 u innych wywalalo CarPlay).
+
+NIESPRAWDZONE W AUCIE: wszystko powyzej; natywne zmienione (hook CarPlay: strefy mapy; maneuver_render: nowe Quick Menu).

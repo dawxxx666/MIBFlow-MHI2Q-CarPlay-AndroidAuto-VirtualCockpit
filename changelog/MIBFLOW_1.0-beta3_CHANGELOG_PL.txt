@@ -1,0 +1,38 @@
+MIBFlow 1.0 beta3 (P5092 / MU1329) - 2026-11-15
+Zmiany po testach w aucie (logi 039-044). Wymaga nowego budowania natywnego (hook CarPlay), bo zmienia sie
+wybor adresu mapy na zegarach i przesuniecie "mapa nizej".
+
+Co dziala po testach w aucie (potwierdzone przez uzytkownika, wydanie 1.0 beta2 / 2.7.2):
+- Wiecej mapy +33%: dziala, bez spadku plynnosci. Z logow: ok. 17 kl./s przy 100% i ok. 18 kl./s przy +33%
+  (telefon wysyla 15-30 kl./s; nasza strona nie gubi klatek).
+- Restart sesji po zmianie opcji: dziala.
+
+Zmiany:
+- USUNIETE: stary "Rozmiar fizyczny dla telefonu (mm)" (Testowe, punkt B) - nie dzialal. Zostaje metoda
+  "Wiecej mapy" (wieksza klatka). Instalator nadal kasuje stary znacznik.
+- Mapa nizej: dwa poziomy (112 px chowalo wskaznik auta pod napisem). "nizej" = 48 px, "duzo nizej" = 80 px.
+  CarPlay: GEM > Testowe > "Strefy mapy"; Android Auto: "Uklad mapy AA". Quick Menu AA przelacza standard / 48 px.
+- Wiecej mapy: poziomy +15% / +25% / +33% / +40%. +40% (2016x758) jest PONAD znanym limitem dekodera 1080p -
+  oznaczone RYZYKO; jesli obraz nie wstanie, hook po jednym nieudanym starcie sam wraca do normalnego (do restartu MMI).
+- Quick Menu (CarPlay): dwie nowe pozycje - "MALY WIDOK" (mapa / srodek / lewo / prawo, dziala od razu) i
+  "DODATKI" (brak / limit / kompas / oba; po zamknieciu menu sesja CarPlay restartuje sie sama). Lista ma teraz
+  8 pozycji i sie przewija. Nowe bitmapy menu (PL i EN).
+- Logi diagnostyczne (bez zmiany dzialania): ostrzezenie "MIBFlow DIAG: VC arrows still hidden" gdy zegar
+  zglasza Fct44=false dluzej niz 2 s (lapie zdarzenie z mapa fabryczna po prawej).
+  "MIBFlowCancelDiag": przy aktywnym CarPlay logujemy, co zglasza fabryczna nawigacja (updateRgActive,
+  updateNavState, refreshViewMode, setRouteGuidanceAborted). Po nacisnieciu "Anuluj prowadzenie do celu" w VC
+  zapisz komplet logow - zobaczymy, co dociera. Sama funkcja jeszcze nie dziala.
+- Male widoki (Sport / Klasyczny) - cztery osobne wybory w GEM > CarPlay: tylko mapa / plakietka na srodku
+  (domyslnie) / plakietka z lewej / plakietka z prawej. Dzialaja na biezaco.
+- Widok Sport: opis w GEM: mapa PRZESUNIETA (jak fabryczna, domyslnie) albo NIEPRZESUNIETA (jak LuKa).
+- TEST E (Testowe): dodatki na plakietce Apple: limit predkosci i kompas (klucze showSpeedLimit / showCompass
+  adresu zegarow). Widoczne tylko tam, gdzie plakietka jest pokazana, nie w scenie "sama mapa" uzywanej z naszymi
+  strzalkami. Zmiana restartuje sesje CarPlay sama.
+- Restart sesji sam tam, gdzie zmiana dzialala dopiero po ponownym polaczeniu: Widok Sport (przesuniecie mapy),
+  ekran ladowania (styl/wylaczenie), mapa AA na zegarach WL./WYL.
+
+Znane, jeszcze nie naprawione:
+- Zdarza sie, ze po zmianie widoku na 2 zegary zegar sam zglasza "strzalki niewidoczne" na kilka sekund
+  (log 040: 03:25-03:30 przy aktywnej trasie, tuz po przeliczeniu trasy) i pokazuje swoja mapa. Do dalszych logow.
+- "Anuluj prowadzenie do celu" w menu VC z naszym CarPlay: nie dziala; w beta3 tylko logi diagnostyczne (patrz wyzej).
+- Wszystko powyzej jest sprawdzone testami na hoscie, w aucie jeszcze nie.

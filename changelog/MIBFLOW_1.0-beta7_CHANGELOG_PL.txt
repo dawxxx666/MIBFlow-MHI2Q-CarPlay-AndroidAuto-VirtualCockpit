@@ -1,0 +1,32 @@
+MIBFlow 1.0 beta7 (P5092 / MU1329) - 2026-11-16
+Porzadki w menu GEM po tescie beta5 w aucie (logi 048-050) i poprawki po audycie. Natywne binaria z beta6 (BUILT beta6 wystarcza; nic nie trzeba budowac ponownie).
+
+Menu GEM:
+- Serwis: usuniete obie opcje "Mapa AA na zegarach" (WYL./zdejmij blokade), "TEST strzalki+ramka znikaja" (WL./WYL.)
+  i "Touchpad w CarPlay: DOTYK". Verbose to teraz JEDNA opcja: "wlacz do restartu MMI" (po restarcie MMI sama
+  wygasa). Pokaz stan / WYL. usuniete.
+- Testowe: nowa grupa E "Touchpad w CarPlay" (DOTYK - eksperyment), przeniesiona z Serwisu.
+- Testowe: nowa grupa F "Altscreen: osobny ekran dla telefonu". Od 11.11 LuKa mowi telefonowi, ze zegary
+  to osobny wyswietlacz przyrzadow (wlasciwosc "showsInstruments", zgloszenie #78) - Apple Maps wtedy pokazuje na
+  zegarach inny widok niz na MMI. Opcje: "Altscreen: zglaszaj jako drugi ekran" (domyslnie) / "Altscreen: poprzednia metoda" (LuKa sprzed zmiany). Zmiana restartuje
+  sesje CarPlay sama. "TESTY: wylacz wszystkie" tez to przywraca.
+- Dzwiek: w nazwach zawsze "5.1 Luka". W Testowe (grupa G) krotkie wyjasnienie: dziala tylko w CarPlay; spatial audio
+  z CarPlay + upmix reszty dzwieku do 5.1.
+
+Poprawki po audycie: "TESTY: wylacz wszystkie" przywraca tez touchpad (D-pad) i profil Altscreen; "Przywroc ustawienia zalecane" przywraca profil Altscreen LuKi; status nie raportuje juz wycofanych opcji.
+
+Instalator (twardsze, bez zmiany sposobu instalacji):
+- Pliki NavActiveIgnore.jar / navignore_audi.jar / navignore_vw.jar sa teraz w snapshocie transakcji - gdy instalacja
+  sie nie powiedzie po ich usunieciu, rollback je odtwarza.
+- Brak MIBFLOW_PAYLOAD.cksum albo plik z listy nieobecny na karcie = instalacja sie zatrzymuje z komunikatem
+  (wyjatek: wersja publiczna swiadomie nie zawiera deva-ctrl-qc.so.mibflow-audio-patched).
+- Instalacja menu GEM: po przerwanym zasilaniu w trakcie podmiany stara kopia menu jest odtwarzana przy nastepnym
+  uruchomieniu, zanim cokolwiek zostanie usuniete.
+
+Stare znaczniki po usunietych opcjach (nie da sie ich juz cofnac z menu, wiec sa ignorowane):
+- aa_map.off (Mapa AA na zegarach WYL.): monitor go juz nie czyta - mapa AA na zegarach zalezy tylko od ustawienia MMI.
+- mibflow_fast_guidance_off.on (test strzalki+ramka): Java go ignoruje (zawsze zachowanie LuKi).
+- mibflow_no_shows_instruments.on i fast_guidance_off.on czysci tez "TESTY: wylacz wszystkie"; odinstalowanie usuwa je wszystkie.
+
+Wersja natywna: 1.0-beta6 (bez zmian) (hook: znacznik mibflow_no_shows_instruments.on; domyslnie bez zmian).
+Instalator bez zmian.

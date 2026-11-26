@@ -1,0 +1,20 @@
+MIBFlow 2.7.0 BETA - TESTOWE (P5092 / MU1329) - 2026-11-14
+Nowy ekran GEM "Testowe MIBFlow" z trzema NIEZALEZNYMI eksperymentami. Domyslnie wszystkie WYLACZONE:
+bez wlaczenia czegokolwiek MIBFlow dziala jak 2.6.6 (ta sama sciezka obrazu, ta sama plynnosc).
+ZMIENIONE PLIKI NATYWNE (hook + renderer) - dlatego pierwszy test po instalacji: czy CarPlay laczy sie normalnie.
+
+TESTY (GEM > Testowe MIBFlow; wlaczaj JEDEN naraz, potem Serwis > Zapisz komplet logow na SD)
+A. WIECEJ MAPY: +25% (klatka 1800x678) / +33% (1920x724). Telefon dostaje wieksza klatke z ta sama gestoscia
+   (ppi), renderer skaluje ja do okna zegarow 1440x542 -> elementy mniejsze, wiecej mapy. Przeliczone:
+   obszary bezpieczne, przesuniecie Sport (476 px). Po zmianie odlacz i podlacz iPhone. Linie w logu:
+   "cluster display sent to phone: 1800x678 px ..." (hook) i "MIBFlow frame profile 125%: decode ..." (renderer),
+   "MIBFlow diag: ... frame=125% ...". Oceniaj OSOBNO: wielkosc tekstu/ikon oraz zasieg mapy przed autem; Google/Apple/
+   Yanosik osobno; plynnosc (FPS) - przy +25/+33% to 1,56x / 1,78x wiecej pikseli.
+B. ROZMIAR FIZYCZNY 125/150/200%: stara metoda (mm, piksele bez zmian). Linia: "cluster display sent to phone ... profile 150%".
+   Poprzednie testy byly niejednoznaczne (brak markera/log), wiec powtorka z logiem.
+C. DRUGI MANEWR: do VC/HUD wysylany jest drugi opis manewru, jesli telefon ma nastepny na liscie. Linia w logu:
+   "MIBFlow TEST second maneuver: phone list=[..] current=.. next=.. sent_elements=2". Co zrobi auto - nieznane.
+Wylacz wszystkie: GEM > Testowe > "TESTY: wylacz wszystkie". "Przywroc ustawienia zalecane" tez je kasuje ; instalacja/aktualizacja i odinstalowanie tez zeruja eksperymenty (A i C oraz B).
+
+NIESPRAWDZONE W AUCIE: wszystko powyzej (nowe natywne, nigdy nie uruchomione na jednostce); Android Auto w calosci.
+Ryzyko A: dekoder 32m dla wiekszej klatki (bufory, wyrownanie) - jesli CarPlay sie nie laczy, wylacz test i podlacz ponownie.

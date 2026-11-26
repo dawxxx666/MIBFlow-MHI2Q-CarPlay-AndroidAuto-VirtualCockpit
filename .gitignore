@@ -1,0 +1,13 @@
+__pycache__/
+*.pyc
+build/
+dist/
+final*/
+nativekit/
+*.zip
+# never commit factory files or personal data
+lsd.jar
+*.jxe
+java_stock/
+carplay_logs/
+*.core

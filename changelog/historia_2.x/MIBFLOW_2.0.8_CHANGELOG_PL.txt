@@ -1,0 +1,58 @@
+MIBFlow 2.0.8 (P5092 / MU1329) - niezalezny audyt 2.0.7 + PROBNA naprawa ramki
+==============================================================================
+
+Zawiera wszystko z 2.0.7. Zmienione: Java, skrypt diagnostyki, monitor, hook (drobne),
+czerwony program strzalek (tylko numer wersji w zgloszeniu). Mapa, strzalki i menu
+dzialaja jak w 2.0.7, DOPOKI nie wlaczysz nowej opcji TEST (domyslnie WYLACZONA).
+
+CO ZNALAZL AUDYT (prawdopodobna przyczyna ramki z filmu 014 - z czytania kodu)
+Po wylaczeniu strzalek program LuKi celowo trzyma strzalke i czarna ramke, az zegary
+same zglosza (Fct44), ze schowaly okno - bez zadnego limitu czasu. Po Quick Menu stara
+strzalka jest dodatkowo rysowana jeszcze raz. Jesli zegar zwleka ~20 s, ramka wisi ~20 s.
+
+1. NOWA OPCJA TEST w GEM: "TEST: strzalki+ramka znikaja od razu po WYL.: WL./WYL."
+   Gdy WL.: po TWOIM wylaczeniu strzalek (MMI albo Quick Menu) strzalka i czarne tlo
+   ramki sa zdejmowane od razu (warstwy 98/101/102 = 0), bez czekania na zegary;
+   juz trwajace czekanie tez jest przerywane. Dziala w ciagu 2 s, bez restartu.
+   Normalny koniec trasy (strzalki WL.) - bez zmian, jak u LuKi.
+   Ryzyko: male; najgorzej - zegar moze na chwile pokazac puste okno, ktore sam schowa.
+   Pewnosc, ze usunie ramke: srednia - to sprawdzi dopiero auto.
+
+2. Pomiar WYL. (punkt 10 diagnostyki) - poprawki z audytu
+   - chowanie samego Quick Menu nie liczy sie juz jako zgasniecie strzalek,
+   - "renderer nie potwierdzil obrazu" = nie wiadomo (nie "zgaslo"),
+   - uwzgledniony aktualny widok zegarow (bez warstw strzalek = zgaslo; przelaczanie
+     = nie wiadomo), Fct44 tylko z biezacej sesji telefonu,
+   - zapis i odnotowanie przezroczystosci razem, pod jedna blokada (tez Quick Menu);
+     po zmianie menedzera ekranu wartosci kasowane,
+   - czas mierzony odpornie na przestawienie zegara (GPS/RTC),
+   - pomiar w trakcie odswieza plik co 2 s - przerwany (np. restart MMI) widac jako
+     "PRZERWANY", nie wieczne MEASURING,
+   - kolejnosc w diagnostyce: najpierw STAN NA KONCU, potem ostatnie i pierwsze zgasniecie.
+
+3. Diagnostyka obrazu
+   - "OK" tylko gdy zegary pokazuja mape CarPlay (widok 80/81); mapa Audi ze strzalkami
+     (82), nieznany widok albo przelaczanie = osobny komunikat / "nie mozna ocenic",
+   - zywotnosc zrodel sprawdzana po ZMIANIE ich znacznika miedzy dwoma odczytami
+     (4 s) - bez porownywania zegarow miedzy programami (strefa czasowa nie zaszkodzi),
+   - takze zapis automatyczny robi dwa wlasne odczyty (wczesniej porownywal z zapisem
+     sprzed minuty), w tle i co ~5 min (mniej zapisow na flash),
+   - Java zapisuje stan co 2 s; unikalne pliki tymczasowe; zamiana plikow bez usuwania.
+
+4. Hook: "Odswiez mape" bez sesji/ekranu konczy sie po 10 s wynikiem "not-started-..."
+   (wczesniej mogl wisiec "requested"); zamykanie czeka do 2 s na watek odswiezania.
+
+5. Testy i zrodla: dzialajacy run_all_tests.py, poprawny README testow, testy "obecnosci"
+   opisane jako PRESENCE; latka wzgledem LuKi generowana z dokladnie wydanego drzewa;
+   czerwony program przedstawia sie jako 2.0.8. Uwaga: OBECNY program strzalek to plik
+   z 1.3.4 - jego zrodel nie ma, nie da sie go przebudowac.
+
+TEST W AUCIE (kazdy z filmem 40 s: zegary + MMI, pokaz moment wyboru)
+Przygotowanie: OBECNY wyglad Quick Menu, Audio LuKa WYL., opcja TEST WYL.
+A) Prowadzenie do celu -> MMI > Ustawienia CarPlay > Strzalki WYL. -> 40 s -> GEM >
+   "Diagnostyka obrazu VC" (zapisz/zdjecie punktu 10).
+B) To samo z Quick Menu.
+C) GEM > "TEST: ... : WL.", wlacz strzalki z powrotem, prowadzenie, powtorz A.
+D) Z opcja TEST WL. powtorz B.
+Na koniec GEM > logi. Przyslij 4 filmy + logi. Jesli C/D usuna ramke od razu, w nastepnej
+wersji zrobimy z tego normalne zachowanie.
