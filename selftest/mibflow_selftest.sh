@@ -17,6 +17,16 @@ ok() { P=$((P+1)); echo "PASS $*"; }
 bad() { F=$((F+1)); echo "FAIL $*"; }
 info() { echo "INFO $*"; }
 sum() { set -- $(cksum "$1" 2>/dev/null); echo "${1:-none} ${2:-none}"; }
+# 1.0.3-beta5 (emulator): no helper error may turn into a PASS.  has <fixed text> <file>:
+# 0 = found, 1 = not found, 2 = file unreadable or grep failed (callers report FAIL for 2).
+# Only plain grep -q (QNX grep has no -m/-o/-P, no \| in basic patterns).
+has() {
+    [ -r "$2" ] || return 2
+    grep -q "$1" "$2"
+    case $? in 0) return 0 ;; 1) return 1 ;; *) return 2 ;; esac
+}
+# first_line <file>: the first line, read by the shell itself (no head/sed)
+first_line() { fl_l=; [ -r "$1" ] && IFS= read -r fl_l < "$1"; echo "$fl_l"; }
 
 HOOKS=$R/mnt/app/root/hooks
 SI=$R/mnt/system/etc/eso/production/smartphone_integrator.json
@@ -34,12 +44,17 @@ PATCHED="$SI $DIO $R/mnt/app/eso/bin/apps/smartphone_integrator $R/mnt/app/eso/l
 case $MODE in
 installed)
     echo "MIBFlow self-test (installed): $(cat "$HOOKS/mibflow_variant.txt" 2>/dev/null || echo 'no variant file')"
-    if [ -e "$JR" ]; then bad "install journal still open: $(head -n 1 "$JR" 2>/dev/null) (an install was interrupted)"
+    if [ -e "$JR" ]; then bad "install journal still open: $(first_line "$JR") (an install was interrupted)"
     else ok "install journal closed (COMMITTED)"; fi
     if [ -d "$TXD" ]; then bad "transaction snapshot left in $TXD"; else ok "no transaction snapshot left"; fi
     L=$R/mnt/app/root/mibflow_logs/last_install.txt
-    if [ -r "$L" ]; then
-        case "$(cat "$L" 2>/dev/null)" in OK*) ok "last install/update: $(cat "$L")" ;; *) bad "last install/update: $(cat "$L")" ;; esac
+    if [ -e "$L" ]; then
+        li=$(first_line "$L")
+        case $li in
+            OK*) ok "last install/update: $li" ;;
+            '') bad "last install record unreadable or empty: ${L#$R}" ;;
+            *) bad "last install/update: $li" ;;
+        esac
     else info "no last install record (installed before 1.0.3-beta1)"; fi
     if [ -r "$IREF" ]; then
         n=0; nb=0
@@ -52,11 +67,16 @@ installed)
     else
         bad "no install record $IREF (installed before 1.0.3-beta1? update from SD writes it)"
     fi
-    if grep -q carplay_startup.sh "$SI" 2>/dev/null; then ok "smartphone_integrator.json starts MIBFlow (carplay child)"
-    else bad "smartphone_integrator.json does not start MIBFlow"; fi
+    has carplay_startup.sh "$SI"
+    case $? in
+        0) ok "smartphone_integrator.json starts MIBFlow (carplay child)" ;;
+        1) bad "smartphone_integrator.json does not start MIBFlow" ;;
+        *) bad "cannot read ${SI#$R}" ;;
+    esac
     for f in $PATCHED; do
         if [ -e "$f.carplay-stock" ]; then
-            if [ "$(sum "$f")" != "$(sum "$f.carplay-stock")" ]; then ok "patched, stock backup kept: ${f#$R}"
+            if [ "$(sum "$f")" = "none none" ] || [ "$(sum "$f.carplay-stock")" = "none none" ]; then bad "cannot read (cksum failed): ${f#$R} or its backup"
+            elif [ "$(sum "$f")" != "$(sum "$f.carplay-stock")" ]; then ok "patched, stock backup kept: ${f#$R}"
             else bad "same as its stock backup (patch missing): ${f#$R}"; fi
         else
             info "not patched on this unit (no backup; the installer skips what it does not recognise): ${f#$R}"
@@ -67,8 +87,16 @@ installed)
         if [ "$(sum "$f")" != "$(sum "$f.mibflow-stock")" ]; then ok "firewall file opened for the map/audio ports: ${f#$R}"
         else info "firewall file already allowed the ports: ${f#$R}"; fi
     done
-    if [ -f "$ESD" ] && grep -q 'label "MIBFlow ' "$ESD" && [ -f "$GEMD/run.sh" ]; then ok "GEM page: $(grep -m 1 'label "MIBFlow ' "$ESD" | sed 's/.*label "//; s/"$//')"
-    else bad "GEM page or its scripts missing"; fi
+    # 1.0.3-beta5: the label is read by the shell (QNX grep has no -m); an empty label is a FAIL
+    gl=
+    if [ -r "$ESD" ]; then
+        while IFS= read -r gl_x; do
+            case $gl_x in *'label "MIBFlow '*) gl=${gl_x#*label \"}; gl=${gl%\"}; break ;; esac
+        done < "$ESD"
+    fi
+    if [ -z "$gl" ]; then bad "GEM page missing, unreadable or without a MIBFlow label: ${ESD#$R}"
+    elif [ ! -f "$GEMD/run.sh" ]; then bad "GEM page scripts missing: ${GEMD#$R}/run.sh"
+    else ok "GEM page: $gl"; fi
     ;;
 uninstalled)
     echo "MIBFlow self-test (after uninstall)"
@@ -77,9 +105,16 @@ uninstalled)
         [ -e "$HOOKS/$f" ] && { nr=$((nr+1)); bad "runtime file still installed: ${HOOKS#$R}/$f"; }
     done
     [ "$nr" = 0 ] && ok "MIBFlow runtime (hooks, renderers, startup scripts) removed"
-    [ -d "$HOOKS" ] && [ -n "$(ls "$HOOKS" 2>/dev/null)" ] && info "left in ${HOOKS#$R} (not MIBFlow's or kept on purpose): $(ls "$HOOKS" | tr '\n' ' ')"
+    if [ -d "$HOOKS" ]; then
+        lf=
+        for f in "$HOOKS"/* ; do [ -e "$f" ] && lf="$lf ${f##*/}"; done
+        [ -n "$lf" ] && info "left in ${HOOKS#$R} (not MIBFlow's or kept on purpose):$lf"
+    fi
     if [ -e "$JR" ] || [ -d "$TXD" ]; then bad "install journal / snapshot left behind"; else ok "no install journal left"; fi
-    if grep -q 'carplay_startup.sh\|aa_startup.sh' "$SI" 2>/dev/null; then bad "smartphone_integrator.json still starts MIBFlow"
+    has carplay_startup.sh "$SI"; u1=$?
+    has aa_startup.sh "$SI"; u2=$?
+    if [ "$u1" = 2 ] || [ "$u2" = 2 ]; then bad "cannot read ${SI#$R}"
+    elif [ "$u1" = 0 ] || [ "$u2" = 0 ]; then bad "smartphone_integrator.json still starts MIBFlow"
     else ok "smartphone_integrator.json no longer starts MIBFlow"; fi
     if [ -r "$SREF" ]; then
         n=0; nb=0

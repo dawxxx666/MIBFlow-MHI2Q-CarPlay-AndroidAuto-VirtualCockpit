@@ -46,6 +46,17 @@ with tempfile.TemporaryDirectory() as root:
     w(root, DIO, "dio patched")
     rc, out = run(root, "uninstalled")
     check(rc == 1 and "not back to stock: " + DIO in out, "uninstalled: a file not restored FAILs")
+    # 1.0.3-beta5: helper problems are FAILs, never an empty PASS
+    os.remove(root + SI)
+    rc, out = run(root, "uninstalled")
+    check(rc == 1 and "cannot read" in out, "uninstalled: unreadable SI json -> FAIL, not PASS")
+    w(root, SI, '{}')
+    esd = root + "/mnt/app/eso/hmi/engdefs/mib2q-carplay.esd"
+    rc, out = run(root, "installed")
+    check("PASS GEM page: MIBFlow 1.0.3 beta1" in out, "installed: GEM label read by the shell")
+    open(esd, "w").write("screen x\n")
+    rc, out = run(root, "installed")
+    check("FAIL GEM page missing, unreadable or without a MIBFlow label" in out and "PASS GEM page" not in out, "installed: no label -> FAIL")
     rc, out = run(root, "nonsense")
     check(rc == 2, "unknown mode -> usage")
 print("selftest test: " + ("OK" if fails == 0 else "FAIL")); sys.exit(1 if fails else 0)

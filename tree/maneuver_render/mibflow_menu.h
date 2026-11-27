@@ -3,7 +3,7 @@
 #ifndef MIBFLOW_MENU_H
 #define MIBFLOW_MENU_H
 /* build id reported by the running red maneuver_render (/tmp/mibflow_maneuver_variant) */
-#define MIBFLOW_MR_BUILD "MIBFlow 1.0.2-beta15 red (LuKa 11-11 + menu)"
+#define MIBFLOW_MR_BUILD "MIBFlow 1.0.3-beta7 red (LuKa 11-11 + menu)"
 #include "protocol.h"
 
 #define CMD_MIBFLOW_MENU 0x09   /* reuses a retired scene-road id; see protocol.h */

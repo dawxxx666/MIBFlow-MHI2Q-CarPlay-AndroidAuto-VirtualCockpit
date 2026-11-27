@@ -107,22 +107,35 @@ edit("carplay/mibflow_precheck.sh", '''    printf '%s\\n' "$PC_E2P_ASCII"
 # Android Auto key codes (ConsoleKeyCarPlay).  Marker read at the next phone connection.
 # 1.0.2-beta15 (car test 2026-11-22: works): ON by default, two GEM entries ON / OFF like CarPlay's;
 # RADIO opens the CarPlay / Android Auto home screen, or stays the car's radio (GEM, both phones).
-for _n in ("aa_console_keys_on", "aa_console_keys_off", "radio_key_home", "radio_key_car"):
+# 1.0.3-beta7 (Dawid 2026-11-27): no separate RADIO option - RADIO follows the console-keys switch
+# (default OFF = factory), like NAV / MEDIA / TEL.
+for _n in ("aa_console_keys_on", "aa_console_keys_off", "adapter_compat_on", "adapter_compat_off"):
     (W / G / ("mibflow_%s.sh" % _n)).write_text('#!/bin/sh\nexec /bin/sh "${0%/*}/run.sh" ' + _n + '\n')
     os.chmod(W / G / ("mibflow_%s.sh" % _n), 0o755)
-edit(G + "/run.sh", "    siri_short)\n", """    aa_console_keys_on|aa_console_keys_off|radio_key_home|radio_key_car)
+edit(G + "/run.sh", "    siri_short)\n", """    adapter_compat_on|adapter_compat_off)
+        # 1.0.3-beta6: wireless adapter compatibility mode (hook_framework.c reads the marker on every Identify)
+        mount -uw /mnt/app 2>/dev/null
+        mkdir -p /mnt/app/root || exit 1
+        if [ "$ACT" = adapter_compat_on ]; then
+            : > /mnt/app/root/mibflow_adapter_compat.on || { echo "FAILED: cannot save"; exit 1; }
+            echo "DONE. Adapter compatibility mode ON: no vehicle data and no Maps profile added to the phone handshake."
+            echo "For a full test also set: CarPlay map on the cluster: OFF. Turn arrows stay."
+        else
+            rm -f /mnt/app/root/mibflow_adapter_compat.on || exit 1
+            echo "DONE. Adapter compatibility mode OFF (default)."
+        fi
+        sync
+        echo "Applies from the next phone connection (unplug the phone or adapter and plug it in again)."
+        ;;
+    aa_console_keys_on|aa_console_keys_off)
         mount -uw /mnt/app 2>/dev/null
         mkdir -p /mnt/app/root || exit 1
         case "$ACT" in
             aa_console_keys_on) rm -f /mnt/app/root/mibflow_aa_console_keys.off
                 : > /mnt/app/root/mibflow_aa_console_keys.on || { echo "FAILED: cannot save"; exit 1; }
-                echo "DONE. Android Auto: NAV / MEDIA / TEL / RADIO open the Android Auto screens." ;;
+                echo "DONE. Android Auto: NAV / MEDIA / TEL open the Android Auto screens (RADIO stays the radio)." ;;
             aa_console_keys_off) rm -f /mnt/app/root/mibflow_aa_console_keys.on /mnt/app/root/mibflow_aa_console_keys.off || exit 1
                 echo "DONE. Android Auto: console keys work as standard (default)." ;;
-            radio_key_home) rm -f /mnt/app/root/mibflow_radio_key_car.on || exit 1
-                echo "DONE. RADIO key: CarPlay / Android Auto home screen while a phone is connected (default)." ;;
-            radio_key_car) : > /mnt/app/root/mibflow_radio_key_car.on || { echo "FAILED: cannot save"; exit 1; }
-                echo "DONE. RADIO key: the car's radio (MEDIA keeps opening the phone's player)." ;;
         esac
         sync
         echo "Applies at the next key press (Android Auto: from the next connection)."
@@ -152,7 +165,7 @@ edit(G + "/run.sh", """        M=/mnt/app/carplay_siri_short.on
         fi""")
 edit(G + "/run.sh", "/mnt/app/root/mibflow_aa_daynight.off\n        : > /mnt/app/root/aa_cluster.daynight",
      "/mnt/app/root/mibflow_aa_daynight.off /mnt/app/root/mibflow_aa_console_keys.on \\\n"
-     "              /mnt/app/root/mibflow_aa_console_keys.off /mnt/app/root/mibflow_aa_assist_short.off /mnt/app/root/mibflow_siri_short.off /mnt/app/root/mibflow_radio_key_car.on\n"
+     "              /mnt/app/root/mibflow_aa_console_keys.off /mnt/app/root/mibflow_aa_assist_short.off /mnt/app/root/mibflow_siri_short.off /mnt/app/root/mibflow_radio_key_car.on /mnt/app/root/mibflow_adapter_compat.on\n"
      "        : > /mnt/app/root/aa_cluster.daynight")
 
 # 1.0.2-beta11 (logs 2026-11-21): core_index.txt says which crash dumps are new since the previous
@@ -237,3 +250,32 @@ edit(U, 'echo "DONE (uninstall). Pre-MIBFlow configured baseline restored where 
      'fi\n'
      'rm -f /mnt/app/root/mibflow_stock.ref /mnt/app/root/hooks/mibflow_selftest.ref 2>/dev/null\n'
      'exit 0\n')
+
+
+# 1.0.3-beta7 (Dawid 2026-11-27): "map in the window" - the whole 1920x724 canvas goes into the visible
+# Classic / Sport window (hook + altscreen_render, common/mibflow_window.h).  Levels 150/175/200/240.
+for _n in ("window_off", "window_150", "window_175", "window_200", "window_240"):
+    (W / G / ("mibflow_%s.sh" % _n)).write_text('#!/bin/sh\nexec /bin/sh "${0%/*}/run.sh" ' + _n + '\n')
+    os.chmod(W / G / ("mibflow_%s.sh" % _n), 0o755)
+edit(G + "/run.sh", "    siri_short)\n", """    window_off|window_150|window_175|window_200|window_240)
+        mount -uw /mnt/app 2>/dev/null
+        mkdir -p /mnt/app/root || exit 1
+        if [ "$ACT" = window_off ]; then
+            rm -f /mnt/app/root/mibflow_window_pct || exit 1
+            echo "DONE. Map in the cluster window: OFF (default)."
+        else
+            printf '%s\\n' "${ACT#window_}" > /mnt/app/root/mibflow_window_pct || { echo "FAILED: cannot save"; exit 1; }
+            echo "DONE. Map in the cluster window: ${ACT#window_}% in the Classic and Sport views (smaller text)."
+            echo "The small-gauge view shows +33 % (the most the MMI video decoder allows)."
+        fi
+        sync
+        echo "Restarting the CarPlay session so the change applies now."
+        mf_reconnect cp || exit 1
+        ;;
+    siri_short)
+""")
+edit(G + "/run.sh", "/mnt/app/root/mibflow_radio_key_car.on /mnt/app/root/mibflow_adapter_compat.on\n",
+     "/mnt/app/root/mibflow_radio_key_car.on /mnt/app/root/mibflow_adapter_compat.on /mnt/app/root/mibflow_window_pct\n")
+_run = (W / G / "run.sh").read_text()
+assert "window_off|window_150|window_175|window_200|window_240)" in _run and "mibflow_adapter_compat.on /mnt/app/root/mibflow_window_pct" in _run, \
+    "asm_298: map in the window"

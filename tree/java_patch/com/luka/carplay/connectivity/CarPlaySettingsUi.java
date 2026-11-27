@@ -198,7 +198,7 @@ public final class CarPlaySettingsUi {
         "Follow road when far",
         "Show the next turn in advance, or a straight arrow until you get closer",
         "Console Keys Open CarPlay",
-        "Tap NAV, MEDIA, TEL or RADIO to jump to the matching CarPlay screen"
+        "Tap NAV, MEDIA or TEL to jump to the matching CarPlay screen"
     };
 
     private static final int[] SUBMENU_BITMAPS = new int[]{39, 39, 39, 39};

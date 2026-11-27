@@ -170,7 +170,7 @@ rm -rf /mnt/persist/var/app/luka_carplay_altscreen
 rm -f /mnt/app/root/mibflow_200_defaults.done /mnt/app/root/mibflow_menu_style /mnt/app/root/mibflow_waiting_style \
       /mnt/app/root/mibflow_fast_guidance_off.on /mnt/app/root/mibflow_settings.req /mnt/app/root/mibflow_210_defaults.done \
       /mnt/app/root/mibflow_211_cards.done /mnt/app/root/mibflow_small_cards.off \
-      /mnt/app/root/mibflow_view_refresh.off /mnt/app/root/mibflow_map_only_url /mnt/app/root/mibflow_menu_hold_slow.on /mnt/app/root/mibflow_hud_v1.on /mnt/app/root/mibflow_hud_v3.on /mnt/app/root/mibflow_sport_shift.off /mnt/app/root/mibflow_phys_pct /mnt/app/root/mibflow_small_pos /mnt/app/root/mibflow_show_speedlimit.on /mnt/app/root/mibflow_show_compass.on /mnt/app/root/mibflow_frame_pct /mnt/app/root/mibflow_second_maneuver.on /mnt/app/root/mibflow_safe_low.on /mnt/app/root/mibflow_safe_lower.on /mnt/app/root/mibflow_safe_wide /mnt/app/root/mibflow_safe_classic /mnt/app/root/mibflow_safe_sport /mnt/app/root/mibflow_aa_daynight.off /mnt/app/root/aa_cluster.dpi /mnt/app/root/aa_cluster.insets /mnt/app/root/mibflow_aa_zone_low.on /mnt/app/root/mibflow_aa_zone_lower.on /mnt/app/root/aa_cluster.turncard /mnt/app/root/aa_main_density_mm /mnt/app/root/mibflow_theme /mnt/app/root/mibflow_public.on /mnt/app/root/mibflow_missed_reset_ts /mnt/app/root/mibflow_map_audi.on /mnt/app/root/mibflow_aa_assist_short.on /mnt/app/root/mibflow_aa_console_keys.on /mnt/app/root/mibflow_core_seen.txt /mnt/app/root/mibflow_aa_assist_short.off /mnt/app/root/mibflow_aa_console_keys.off /mnt/app/root/mibflow_siri_short.off /mnt/app/root/mibflow_radio_key_car.on \
+      /mnt/app/root/mibflow_adapter_compat.on /mnt/app/root/mibflow_window_pct /mnt/app/root/mibflow_view_refresh.off /mnt/app/root/mibflow_map_only_url /mnt/app/root/mibflow_menu_hold_slow.on /mnt/app/root/mibflow_hud_v1.on /mnt/app/root/mibflow_hud_v3.on /mnt/app/root/mibflow_sport_shift.off /mnt/app/root/mibflow_phys_pct /mnt/app/root/mibflow_small_pos /mnt/app/root/mibflow_show_speedlimit.on /mnt/app/root/mibflow_show_compass.on /mnt/app/root/mibflow_frame_pct /mnt/app/root/mibflow_second_maneuver.on /mnt/app/root/mibflow_safe_low.on /mnt/app/root/mibflow_safe_lower.on /mnt/app/root/mibflow_safe_wide /mnt/app/root/mibflow_safe_classic /mnt/app/root/mibflow_safe_sport /mnt/app/root/mibflow_aa_daynight.off /mnt/app/root/aa_cluster.dpi /mnt/app/root/aa_cluster.insets /mnt/app/root/mibflow_aa_zone_low.on /mnt/app/root/mibflow_aa_zone_lower.on /mnt/app/root/aa_cluster.turncard /mnt/app/root/aa_main_density_mm /mnt/app/root/mibflow_theme /mnt/app/root/mibflow_public.on /mnt/app/root/mibflow_missed_reset_ts /mnt/app/root/mibflow_map_audi.on /mnt/app/root/mibflow_aa_assist_short.on /mnt/app/root/mibflow_aa_console_keys.on /mnt/app/root/mibflow_core_seen.txt /mnt/app/root/mibflow_aa_assist_short.off /mnt/app/root/mibflow_aa_console_keys.off /mnt/app/root/mibflow_siri_short.off /mnt/app/root/mibflow_radio_key_car.on \
       /tmp/mibflow_vc_hook.status /tmp/mibflow_vc_render.status /tmp/mibflow_vc_java.status
 """
 edit(U, "mfu_lang_restore_preflight || exit 1\n", LUKA_PLAN + "mfu_lang_restore_preflight || exit 1\n")
@@ -516,6 +516,10 @@ for f in ["aa_uiconfig_test.c", "aa_tee_stats_test.c"]:
 (S / "tools").mkdir(exist_ok=True)
 shutil.copy2(KIT / "tools/api_check.py", S / "tools/api_check.py")
 shutil.copy2(KIT / "tools/api_check_jcl.py", S / "tools/api_check_jcl.py")
+shutil.copy2(KIT / "tools/lint_qnx_sh.py", S / "tools/lint_qnx_sh.py")          # 1.0.3-beta2: release gate
+(S / "selftest").mkdir(exist_ok=True)
+for _f in ("mibflow_selftest.sh", "mibflow_selftest_gem.sh"):
+    shutil.copy2(KIT / "selftest" / _f, S / "selftest" / _f)
 cmd = (NATIVEKIT / NATIVECMD).read_text().replace('cd "$HERE"', 'cd "$HERE"\n# SOURCE layout: the tree lives in ./tree (the kit calls it ./src)\n[ -e src ] || ln -s tree src')
 (S / "BUILD_NATIVE.command").write_text(cmd)
 os.chmod(S / "BUILD_NATIVE.command", 0o755)

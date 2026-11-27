@@ -6,10 +6,10 @@ from pathlib import Path
 
 # 2026-11-14: numeracja od nowa. "1.0-betaN" az do wydania bazowego, potem "1.0", "1.0.1"...
 # VERSION trafia do nazw plikow; nazwa wyswietlana (GEM, VERSION, logi) to V = "MIBFlow 1.0 beta1".
-VERSION = "1.0.3-beta2"
+VERSION = "1.0.3"
 # Wersja plikow natywnych (hooki, renderery). Zwykle = VERSION. Jesli wydanie zmienia tylko Jave/menu,
 # wpisz tu ostatnia zbudowana wersje natywna i uzyj jej NATIVE_BUILT.zip - bez Dockera.
-NATIVE_VERSION = "1.0.2-beta15"
+NATIVE_VERSION = "1.0.3-beta7"
 LUKA_COMMIT = "91e301df"          # origin/main, na ktorym stoi galaz mibflow225
 LUKA_DATE = "2026-11-11"
 

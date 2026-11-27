@@ -65,7 +65,8 @@ STATUS_ARM = r'''    status)
         SIRI=ON; [ -e /mnt/app/root/mibflow_siri_short.off ] && SIRI=OFF
         AAAS=ON; [ -e /mnt/app/root/mibflow_aa_assist_short.off ] && AAAS=OFF
         AACK=OFF; [ -e /mnt/app/root/mibflow_aa_console_keys.on ] && AACK=ON
-        RADIO=HOME; [ -e /mnt/app/root/mibflow_radio_key_car.on ] && RADIO=CAR
+        ADPT=OFF; [ -e /mnt/app/root/mibflow_adapter_compat.on ] && ADPT=ON
+        WIN=OFF; [ -r /mnt/app/root/mibflow_window_pct ] && WIN="$(cat /mnt/app/root/mibflow_window_pct 2>/dev/null)%"
         DENSITY='Stock / factory'
         for v in 202 210 220 230 240 250 260 280; do [ -e "/mnt/app/root/carplay_density_${v}.on" ] && DENSITY="$v profile"; done
         VERBOSE=OFF; { [ -e /tmp/carplay_verbose ] || [ -e /mnt/app/carplay_verbose ]; } && VERBOSE=ON
@@ -81,7 +82,9 @@ STATUS_ARM = r'''    status)
         echo "Small VC views (Sport/Classic): $SMALLC"
         echo "Sport view map: $SPS"
         echo "ETA on CarPlay VC map: $ETA (default OFF)"
-        echo "Touchpad gestures: $TOUCH / Short Voice -> Siri: $SIRI / Short Voice -> Google Assistant (AA): $AAAS / AA console keys: $AACK / RADIO key: $RADIO"
+        echo "Touchpad gestures: $TOUCH / Short Voice -> Siri: $SIRI / Short Voice -> Google Assistant (AA): $AAAS / AA console keys (NAV/MEDIA/TEL): $AACK"
+        echo "Wireless adapter compatibility mode (no vehicle data / Maps profile in Identify): $ADPT"
+        echo "Map in the cluster window (Classic / Sport): $WIN"
         echo "Main MMI CarPlay density: $DENSITY"
         if [ -e /mnt/app/carplay_aa.disabled ]; then echo "Android Auto MIBFlow: OFF (stock AA)"; else echo "Android Auto MIBFlow: ON"; fi
         TH=AUTO; [ -r /mnt/app/root/mibflow_theme ] && TH=$(cat /mnt/app/root/mibflow_theme 2>/dev/null)

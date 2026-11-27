@@ -54,14 +54,10 @@ public final class Features {
     /** Short press of the steering-wheel voice key opens Siri (GEM, default OFF). */
     public static boolean siriShortPress() { return !on(SIRI_SHORT_OFF); }
     public static boolean aaAssistShortPress() { return !on(AA_ASSIST_SHORT); }
-    /** 1.0.2-beta11 TEST: console keys NAV/MEDIA/TEL/RADIO send Android Auto key codes (GEM, default OFF). */
+    /** 1.0.2-beta11 TEST: console keys NAV/MEDIA/TEL send Android Auto key codes (GEM, default OFF). */
     /* 1.0.2-beta15: Android Auto console keys on by default (GEM off marker), like CarPlay. */
     /* 1.0.2 (Dawid 2026-11-22: people did not expect it): OFF by default again, GEM on marker.
      * A leftover .off marker from beta15-17 means OFF too, so it is simply ignored. */
     public static String AA_CONSOLE_KEYS = "/mnt/app/root/mibflow_aa_console_keys.on";
     public static boolean aaConsoleKeys() { return on(AA_CONSOLE_KEYS); }
-    /* 1.0.2-beta15: RADIO opens the CarPlay / Android Auto home screen; with this marker it stays the
-     * car's radio (not diverted). */
-    public static final String RADIO_KEY_CAR = "/mnt/app/root/mibflow_radio_key_car.on";
-    public static boolean radioKeyHome() { return !on(RADIO_KEY_CAR); }
 }

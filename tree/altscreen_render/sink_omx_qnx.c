@@ -881,6 +881,17 @@ static int _MibflowFramePct(void) {
     ssize_t n;
     int v;
     int fd = open("/tmp/mibflow_frame_eff", O_RDONLY);
+    if (fd < 0 && access("/mnt/app/root/mibflow_window_pct", F_OK) == 0) {
+        /* 1.0.3-beta7: no hook value yet but "map in the window" is set - it always uses 1920x724
+         * (a wrong number in the marker makes the hook send 1440x542; the stream header wins below) */
+        fd = open("/mnt/app/root/mibflow_window_pct", O_RDONLY);
+        if (fd >= 0) {
+            n = read(fd, buf, sizeof(buf) - 1);
+            close(fd);
+            if (n > 0) { buf[n] = 0; v = atoi(buf); if (v == 150 || v == 175 || v == 200 || v == 240) return 133; }
+        }
+        fd = -1;
+    }
     if (fd < 0) fd = open(MIBFLOW_FRAME_PCT_FILE, O_RDONLY);
     if (fd < 0) return 100;
     n = read(fd, buf, sizeof(buf) - 1);

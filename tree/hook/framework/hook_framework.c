@@ -8,6 +8,9 @@
  * framework through hook_module_def_t; the framework reaches them only through
  * hook_module_table (hook/main.c). */
 #include "hook_framework.h"
+
+/* MIBFlow 1.0.3-beta6: GEM -> MIBFlow -> CarPlay -> "Tryb zgodnosci adapterow" */
+#define MIBFLOW_ADAPTER_COMPAT_MARKER "/mnt/app/root/mibflow_adapter_compat.on"
 #include "state_trace.h"
 
 #include <fcntl.h>
@@ -1102,10 +1105,20 @@ HOOK_EXPORT int _ZNK14NmeIAP2Message6EncodeER8NmeArrayIhE(const void* self, void
     if (msgid == IAP2_MSG_IDENTIFY && !g_fw.ctx.identify_patched) {
         bool patched = g_fw.ctx.identify_patched;
         g_fw.ctx._priv = out_array;
+        /* MIBFlow 1.0.3-beta6: adapter compatibility mode (GEM marker, read on every Identify).
+         * Leaves out MIBFlow's optional Identify additions - the VehicleStatus component (vehicle)
+         * and the Maps source-rate PPID (altscreen) - so a wireless adapter sees an Identify close to
+         * stock.  Route guidance (turn arrows) stays.  Cable users never set the marker. */
+        bool adapter_compat = access(MIBFLOW_ADAPTER_COMPAT_MARKER, F_OK) == 0;
 
         for (int i = 0; i < g_fw.module_count; i++) {
             hook_module_t* mod = &g_fw.modules[i];
             if (!mod->active || !mod->def.on_identify) continue;
+            if (adapter_compat && mod->def.name &&
+                (strcmp(mod->def.name, "vehicle") == 0 || strcmp(mod->def.name, "altscreen") == 0)) {
+                LOG_WARN(LOG_MODULE, "adapter compatibility mode: %s Identify addition left out", mod->def.name);
+                continue;
+            }
 
             g_fw.ctx.current_module = mod;
             unsigned int cap = *(unsigned int*)((char*)out_array + 8);

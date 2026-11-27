@@ -1,11 +1,11 @@
 # MIBFlow
 
 ## Audi MIB2/MHI2Q – CarPlay and Android Auto on the Virtual Cockpit
-### Google Maps, Waze and turn-by-turn arrows on the cockpit and HUD – MIBFlow 1.0.3 beta2 [P5092 / P5152 / MU1329]
+### Google Maps, Waze and turn-by-turn arrows on the cockpit and HUD – MIBFlow 1.0.3 [P5092 / P5152 / MU1329]
 
 🇵🇱 [Polska wersja: README_PL.md](README_PL.md)
 
-> **Version: MIBFlow 1.0.3 beta2.** Built and tested on a 2017 Audi A4 Allroad B9 with
+> **Version: MIBFlow 1.0.3.** Built and tested on a 2017 Audi A4 Allroad B9 with
 > MHI2Q_ER_AUG22_P5092 / MU1329 (Virtual Cockpit + HUD) – I drive with it every day.
 > Other firmware versions are not supported or tested. You install at your own risk –
 > read *Important* and *Safety*.
@@ -104,8 +104,10 @@ Everything is shared **for free**.
    from the card first via **Red Menu → Update → SD1**).
 2. Copy the `carplay` and `mod` folders from the MIBFlow package to the **root of the card**
    (the M.I.B. files stay).
-3. **Green menu (GEM) → M.I.B. → Advanced Settings → Run Custom Script.** A few seconds and
-   it's done.
+3. **Green menu (NAV + RADIO) → `M.I.B.` → `advanced_settings` → `run_custom_script` →
+   select and confirm `Run /mod/custom.sh from m.i.b. SD`.** Wait until the install ends –
+   you may scroll, press nothing else. The end is `Result: OK` and
+   `… custom.sh execution finished!`.
 4. Unplug the phone and restart the MMI – hold **NAV/MAP + RADIO + the centre touchpad
    button** for a few seconds.
 5. After the restart, **MIBFlow** appears on the GEM main list.
@@ -157,7 +159,9 @@ that option is simply unavailable (factory audio).
 - SMALL VIEW – MAP / CENTER / LEFT / RIGHT: what to show in the small cockpit views.
 
 "More map" (STANDARD / MAP +33%) is in **GEM → MIBFlow → CarPlay** – after a change CarPlay
-reconnects by itself.
+reconnects by itself. Also there: **"Map in the cluster window" 150 / 175 / 200 / 240 %** – in the
+Classic and Sport views the whole phone picture goes into the visible map window (much more map,
+smaller text); the small-gauge view stays at +33%.
 
 **Quick Menu entries (Android Auto):**
 
@@ -177,8 +181,8 @@ the knob **to the right**. There you find:
 - Maps on the instrument cluster (phone map on the cockpit on/off),
 - Route guidance (arrows on the cockpit and HUD),
 - Cards on the map while navigating, Maneuver card position, Next maneuver preview,
-- Console keys open CarPlay (off by default, turn on in the MMI or GEM: NAV → map, MEDIA → player, TEL → phone,
-  RADIO → CarPlay home screen; the same in Android Auto),
+- Console keys open CarPlay (off by default, turn on in the MMI or GEM: NAV → map, MEDIA → player, TEL → phone;
+  the same in Android Auto; RADIO always stays the radio),
 - Spatial Audio and UpMix (sound).
 
 The Quick Menu, the MMI and GEM change the same settings, so use whichever you like.
@@ -194,7 +198,7 @@ The less frequently changed options – and everything that can be switched anyw
 - **Android Auto** – status, theme, map zoom, map layout, turn card, AA Quick Menu on/off,
   reconnect, console keys, MIBFlow off for AA,
 - **Controls** – roller hold time, touchpad gestures in CarPlay, short Voice press = Siri /
-  Google Assistant (on by default), RADIO key: phone home screen or the car's radio,
+  Google Assistant (on by default),
 - **Display** – size of CarPlay and Android Auto on the MMI screen,
 - **Sound** – 5.1 audio (CarPlay only, meant for systems with an external B&O or Bose
   amplifier, off by default), UpMix, Spatial Audio,
@@ -219,7 +223,7 @@ Android Auto works the same way with the **"AA on MMI: …"** entries. AA reconn
   starts the phone's assistant (default). Prefer the Audi assistant on a short press?
   **GEM → MIBFlow → Controls → Short Voice …: ON/OFF**.
 - **MMI touchpad:** swipe to move around CarPlay (on/off in **GEM → Controls**).
-- **Console keys** NAV / MEDIA / TEL / RADIO can open CarPlay / Android Auto screens – off by
+- **Console keys** NAV / MEDIA / TEL can open CarPlay / Android Auto screens – off by
   default, turn on in **GEM** (CarPlay also in the MMI CarPlay settings).
 - Something stuck on the cockpit? **GEM → MIBFlow → CarPlay → Refresh the cluster map now** or
   **Reconnect CarPlay (no unplugging)** – no unplugging needed.

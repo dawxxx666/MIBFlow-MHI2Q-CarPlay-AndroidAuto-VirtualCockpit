@@ -1,11 +1,11 @@
 # MIBFlow
 
 ## Audi MIB2/MHI2Q – CarPlay i Android Auto na Virtual Cockpit
-### Google Maps, Waze i strzałki nawigacji na zegarach i HUD – MIBFlow 1.0.3 beta2 [P5092 / P5152 / MU1329]
+### Google Maps, Waze i strzałki nawigacji na zegarach i HUD – MIBFlow 1.0.3 [P5092 / P5152 / MU1329]
 
 🇬🇧 [English version: README.md](README.md)
 
-> **Wersja: MIBFlow 1.0.3 beta2.** Przygotowane i sprawdzone na Audi A4 Allroad B9 (2017)
+> **Wersja: MIBFlow 1.0.3.** Przygotowane i sprawdzone na Audi A4 Allroad B9 (2017)
 > z MHI2Q_ER_AUG22_P5092 / MU1329 (Virtual Cockpit + HUD) – jeżdżę na tym codziennie.
 > Inne wersje oprogramowania nie są obsługiwane ani sprawdzane. Instalujesz na własną
 > odpowiedzialność – przeczytaj *Ważne* i *Bezpieczeństwo*.
@@ -103,8 +103,10 @@ Całość udostępniam **za darmo**.
    instalujesz go z karty przez **Czerwone Menu → Aktualizacja → SD1**).
 2. Skopiuj foldery `carplay` i `mod` z paczki MIBFlow do **głównego katalogu karty**
    (pliki M.I.B. zostają).
-3. **Zielone menu (GEM) → M.I.B. → Advanced Settings → Run Custom Script.** Kilka sekund
-   i gotowe.
+3. **Zielone menu (NAV + RADIO) → `M.I.B.` → `advanced_settings` → `run_custom_script` →
+   wybierz i zatwierdź `Run /mod/custom.sh from m.i.b. SD`.** Poczekaj na koniec instalacji –
+   możesz tylko przewijać, nic nie naciskaj. Koniec to `Result: OK` i
+   `… custom.sh execution finished!`.
 4. Odłącz telefon i zrestartuj MMI – przytrzymaj kilka sekund **NAV/MAP + RADIO +
    środkowy przycisk touchpada**.
 5. Po restarcie na głównej liście GEM pojawia się pozycja **MIBFlow**.
@@ -156,7 +158,9 @@ da, instalacja idzie dalej, a ta opcja po prostu jest niedostępna (dźwięk fab
 - MAŁY WIDOK – MAPA / ŚRODEK / LEWO / PRAWO: co pokazać w małych widokach zegarów.
 
 „Więcej mapy” (STANDARD / MAPA +33%) jest w **GEM → MIBFlow → CarPlay** – po zmianie
-CarPlay sam połączy się ponownie.
+CarPlay sam połączy się ponownie. Tam też **„Mapa w oknie zegarów” 150 / 175 / 200 / 240 %**:
+w widoku Klasycznym i Sport cały obraz z telefonu trafia do widocznego okienka mapy
+(dużo więcej mapy, mniejsze napisy); w widoku z małymi zegarami zostaje +33%.
 
 **Co jest w Quick Menu (Android Auto):**
 
@@ -177,7 +181,7 @@ przekręć pokrętło **w prawo**. Tam są:
 - Prowadzenie do celu (strzałki na VC i HUD),
 - Karty na mapie podczas prowadzenia, Pozycja kart manewrów, Podgląd następnego manewru,
 - Przyciski konsoli otwierają CarPlay (domyślnie WYŁ., włączysz w MMI albo GEM: NAV → mapa, MEDIA → odtwarzacz,
-  TEL → telefon, RADIO → ekran główny CarPlay; w Android Auto tak samo),
+  TEL → telefon; w Android Auto tak samo; RADIO zawsze zostaje radiem),
 - Spatial Audio i UpMix (dźwięk).
 
 Quick Menu, MMI i GEM zmieniają te same ustawienia, więc możesz używać jednego albo drugiego.
@@ -194,8 +198,7 @@ Tu są rzadziej zmieniane opcje – i wszystko, co da się przełączyć gdzieko
 - **Android Auto** – stan, motyw, zoom mapy, układ mapy, karta zakrętu, Quick Menu AA
   wł./wył., ponowne połączenie, przyciski konsoli, wyłączenie MIBFlow dla AA,
 - **Sterowanie** – czas przytrzymania rolki, gesty touchpada w CarPlay, krótki przycisk
-  Voice = Siri / Asystent Google (domyślnie WŁ.), przycisk RADIO: ekran główny telefonu
-  albo radio w aucie,
+  Voice = Siri / Asystent Google (domyślnie WŁ.),
 - **Ekran** – wielkość CarPlay i Android Auto na ekranie MMI,
 - **Dźwięk** – audio 5.1 (tylko CarPlay, przeznaczone dla systemów z zewnętrznym
   wzmacniaczem B&O lub Bose, domyślnie wyłączone), UpMix, Spatial Audio,
@@ -221,7 +224,7 @@ Android Auto zmieniasz tak samo, pozycjami **„AA na MMI: …”**. AA połącz
   **GEM → MIBFlow → Sterowanie → Krótki Voice …: WŁ./WYŁ.**
 - **Touchpad MMI:** przesuwaniem palca poruszasz się po CarPlay (wł./wył. w **GEM →
   Sterowanie**).
-- **Przyciski konsoli** NAV / MEDIA / TEL / RADIO mogą otwierać ekrany CarPlay / Android Auto –
+- **Przyciski konsoli** NAV / MEDIA / TEL mogą otwierać ekrany CarPlay / Android Auto –
   domyślnie wył., włączysz w **GEM** (CarPlay także w ustawieniach CarPlay w MMI).
 - Coś się zawiesiło na zegarach? **GEM → MIBFlow → CarPlay → Odśwież mapę na zegarach**
   albo **Połącz CarPlay ponownie** – bez odpinania kabla.

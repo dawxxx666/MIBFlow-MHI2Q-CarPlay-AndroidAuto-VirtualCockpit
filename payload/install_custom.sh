@@ -441,6 +441,8 @@ TX_STATE_PATHS="
 /mnt/app/root/mibflow_aa_console_keys.on
 /mnt/app/root/mibflow_aa_assist_short.off /mnt/app/root/mibflow_aa_console_keys.off
 /mnt/app/root/mibflow_siri_short.off /mnt/app/root/mibflow_radio_key_car.on
+/mnt/app/root/mibflow_adapter_compat.on
+/mnt/app/root/mibflow_window_pct
 /mnt/app/carplay_touchpad_dpad.off
 "
 
@@ -1488,6 +1490,61 @@ apply_public_marker() {
 # 1.0 beta4: payload integrity.  MIBFLOW_PAYLOAD.cksum ("crc size name", POSIX cksum like the rest of this
 # installer) is made when the package is built; every listed file that is on the card must match it before
 # anything is changed.  An unreadable or damaged card file stops the install here.
+# app_free_kb: FK_AVAIL = free KB on /mnt/app from "df -k /mnt/app", or empty when unclear.
+# 1.0.3-beta4: no case/esac inside $( ): the QNX ksh88 takes the ')' of a case pattern as the end
+# of $( ) ("syntax error: ';;' unexpected", beta3 in the emulator).  df goes to a file, the loop runs
+# in this shell and compares with if.
+FK_AVAIL=
+MF_FREE_BEFORE=
+app_free_kb() {
+    FK_AVAIL=
+    fk_tmp=/tmp/mibflow_df.$$
+    df -k /mnt/app > "$fk_tmp" 2>/dev/null || :
+    if [ -r "$fk_tmp" ]; then
+        while IFS= read -r fk_x; do
+            set -- $fk_x
+            if [ $# -ge 6 ]; then
+                if [ "$6" = /mnt/app ] || [ "$6" = /mnt/app/ ]; then FK_AVAIL=$4; fi
+            fi
+        done < "$fk_tmp"
+    fi
+    rm -f "$fk_tmp"
+    case $FK_AVAIL in ''|*[!0-9]*) FK_AVAIL= ;; esac
+}
+
+# 1.0.3-beta2: free space on /mnt/app before any change.  FAIL-OPEN: it refuses only when "df -k"
+# answered clearly and the payload (MIBFLOW_PAYLOAD.cksum sizes + 1 MB) cannot fit at all.  No df,
+# odd output or a missing table -> a note, and the install goes on exactly as before.
+check_free_space() {
+    sc_tab=$RES/MIBFLOW_PAYLOAD.cksum
+    sc_b=0
+    [ -r "$sc_tab" ] || { echo "  free space: not checked (no payload table)"; return 0; }
+    while read -r sc_c sc_n sc_f; do
+        case $sc_n in ''|*[!0-9]*) continue ;; esac
+        sc_b=$((sc_b + sc_n))
+    done < "$sc_tab"
+    sc_need=$((sc_b / 1024 + 1024))
+    app_free_kb
+    sc_avail=$FK_AVAIL
+    MF_FREE_BEFORE=$FK_AVAIL
+    case $sc_avail in
+        ''|*[!0-9]*) echo "  free space: not checked (df gave no clear answer)"; return 0 ;;
+    esac
+    if [ "$sc_avail" -lt "$sc_need" ]; then
+        echo "FAILED: not enough free space on /mnt/app: ${sc_avail} KB free, at least ${sc_need} KB needed."
+        echo "Nothing was changed. Free some space (e.g. remove another mod) and run the install again."
+        echo "BLAD: za malo miejsca na /mnt/app: wolne ${sc_avail} KB, potrzeba co najmniej ${sc_need} KB."
+        echo "Nic nie zostalo zmienione. Zwolnij miejsce (np. usun inny mod) i uruchom instalacje jeszcze raz."
+        return 1
+    fi
+    if [ "$sc_avail" -lt $((sc_need * 2)) ]; then
+        echo "  WARN: little free space on /mnt/app (${sc_avail} KB free, ~$((sc_need * 2)) KB advised) - the install goes on"
+    else
+        echo "  free space on /mnt/app: ${sc_avail} KB (needed ~${sc_need} KB)"
+    fi
+    return 0
+}
+
 verify_payload() {
     vp_tab=$RES/MIBFLOW_PAYLOAD.cksum
     [ -f "$vp_tab" ] || { echo "FAILED: MIBFLOW_PAYLOAD.cksum is missing - the carplay folder on the card is incomplete"; return 1; }
@@ -1830,6 +1887,7 @@ install)
     recover_pending_transaction || { rm -f "$LIST"; exit 1; }
     preflight_rollback_safety || { rm -f "$LIST"; exit 1; }
     verify_payload || { rm -f "$LIST"; exit 1; }
+    check_free_space || { rm -f "$LIST"; exit 1; }
     tx_begin || { echo "FAILED: cannot prepare transactional install snapshot"; rm -f "$LIST"; exit 1; }
     apply_public_marker || { rm -f "$LIST"; exit 1; }
     while IFS='|' read -r f dest; do
@@ -1890,6 +1948,8 @@ install)
     rm -f /mnt/app/root/mibflow_view_refresh.off /mnt/app/root/mibflow_map_only_url
     # 2.2.4: the VC density test (physical size sent to the phone) had no visible effect - removed, back to 100 %
     rm -f /mnt/app/root/mibflow_phys_pct
+    # 1.0.3-beta7: the separate RADIO option is gone (RADIO follows the console-keys switch)
+    rm -f /mnt/app/root/mibflow_radio_key_car.on
     # 2.7.0: test options (more map, second maneuver) always start OFF after an install/update
     rm -f /mnt/app/root/mibflow_frame_pct /mnt/app/root/mibflow_second_maneuver.on \
           /mnt/app/root/mibflow_show_speedlimit.on /mnt/app/root/mibflow_show_compass.on \
@@ -2008,6 +2068,13 @@ install)
     fi
 
     tx_commit || { echo "FAILED: transaction commit"; exit 1; }
+    # 1.0.3-beta5: real use of /mnt/app, measured (before = check_free_space, after = now)
+    app_free_kb
+    if [ -n "$MF_FREE_BEFORE" ] && [ -n "$FK_AVAIL" ]; then
+        echo "  free space on /mnt/app: before ${MF_FREE_BEFORE} KB, after ${FK_AVAIL} KB, used $((MF_FREE_BEFORE - FK_AVAIL)) KB"
+    else
+        echo "  free space on /mnt/app: before ${MF_FREE_BEFORE:-unknown} KB, after ${FK_AVAIL:-unknown} KB"
+    fi
     mibflow_save_wait
     if [ "${MIBFLOW_SAVE_WAIT:-20}" = 0 ]; then
         echo "Runtime stage complete; final setup/save still in progress..."

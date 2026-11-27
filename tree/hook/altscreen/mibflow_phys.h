@@ -42,6 +42,35 @@ static int mibflow_phys_pct(void)
 #endif
 static int mibflow_frame_valid(int v) { return v == 115 || v == 125 || v == 133; }
 static int g_mf_frame_eff = -1;                     /* per process; tests reset it */
+
+/* 1.0.3-beta7 "map in the window" (common/mibflow_window.h): marker mibflow_window_pct = 150/175/200/240.
+ * It forces the 1920x724 canvas; the effective level goes to /tmp/mibflow_window_eff (0 = off) for
+ * altscreen_render, written every time it is read so a stale value never survives. */
+#include "../../common/mibflow_window.h"
+#ifndef MIBFLOW_WINDOW_PCT_FILE
+#define MIBFLOW_WINDOW_PCT_FILE "/mnt/app/root/mibflow_window_pct"
+#endif
+#ifndef MIBFLOW_WINDOW_EFF_FILE
+#define MIBFLOW_WINDOW_EFF_FILE "/tmp/mibflow_window_eff"
+#endif
+static int g_mf_window_eff = -1;                    /* per process; tests reset it */
+static int mibflow_window_pct(void)
+{
+    char buf[16];
+    ssize_t n;
+    int v = 0, fd;
+    if (g_mf_window_eff >= 0) return g_mf_window_eff;
+    fd = open(MIBFLOW_WINDOW_PCT_FILE, O_RDONLY);
+    if (fd >= 0) {
+        n = read(fd, buf, sizeof(buf) - 1);
+        close(fd);
+        if (n > 0) { buf[n] = 0; v = mfw_parse(buf); }
+    }
+    g_mf_window_eff = v;
+    fd = open(MIBFLOW_WINDOW_EFF_FILE, O_WRONLY | O_CREAT | O_TRUNC, 0644);
+    if (fd >= 0) { n = snprintf(buf, sizeof buf, "%d\n", v); if (write(fd, buf, (size_t)n) < 0) { } close(fd); }
+    return v;
+}
 static int mibflow_frame_pct(void)
 {
 #define eff g_mf_frame_eff
@@ -56,6 +85,7 @@ static int mibflow_frame_pct(void)
         if (n > 0) { buf[n] = 0; v = atoi(buf); }
     }
     if (!mibflow_frame_valid(v)) v = 100;
+    if (mibflow_window_pct()) v = 133;              /* 1.0.3-beta7: the window mode needs 1920x724 */
     eff = v;
     fd = open(MIBFLOW_FRAME_TMP "eff", O_WRONLY | O_CREAT | O_TRUNC, 0644);
     if (fd >= 0) { n = snprintf(buf, sizeof buf, "%d\n", v); if (write(fd, buf, (size_t)n) < 0) { } close(fd); }
@@ -160,9 +190,9 @@ static void mibflow_settings_summary(char *out, size_t n)
     mf_diag_word(MIBFLOW_ROOT "/hooks/mibflow_variant.txt", rel, sizeof(rel));
     mf_diag_word(MIBFLOW_ROOT "/mibr-carplay111-nav.surface", surf, sizeof(surf));
     mf_diag_word(MIBFLOW_ROOT "/mibflow_map_only_url", mo, sizeof(mo));
-    snprintf(out, n, "release=%s; frame=%d%%; safe=%s; phys=%d%%; sport_shift=%s; small_cards=%s; surface=%s; map_only=%s; "
+    snprintf(out, n, "release=%s; frame=%d%%; window=%d%%; safe=%s; phys=%d%%; sport_shift=%s; small_cards=%s; surface=%s; map_only=%s; "
              "view_refresh=%s; fast_off=%s",
-             rel, mibflow_frame_pct(), mibflow_safe_mode(), mibflow_phys_pct(),
+             rel, mibflow_frame_pct(), mibflow_window_pct(), mibflow_safe_mode(), mibflow_phys_pct(),
              access(MIBFLOW_ROOT "/mibflow_sport_shift.off", F_OK) == 0 ? "off" : "on",
              access(MIBFLOW_ROOT "/mibflow_small_cards.off", F_OK) == 0 ? "map-only" : "luka",
              surf, mo,

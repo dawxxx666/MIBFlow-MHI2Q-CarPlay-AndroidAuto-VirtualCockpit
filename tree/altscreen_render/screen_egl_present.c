@@ -33,6 +33,7 @@
 #include "cluster_surface.h"
 #include "loader/loader_layout.h"
 #include "../common/mibflow_vc_status.h"
+#include "../common/mibflow_window.h"   /* MIBFlow 1.0.3-beta7: map in the window */
 
 /* MIBFlow 2.0.3 VC diagnostics: what plane 99 shows right now */
 static void mf_vc_render_note(const char *showing, unsigned long frames, int style, int force)
@@ -150,6 +151,7 @@ struct screen_egl_present {
     int loader_first_logged;
     int mf_artwork;               /* beta5: always 0 (plain black waiting frame); 1 = LuKa PRISM only in LuKa's host tests */
     int mf_sport_shift;           /* MIBFlow 2.1.2: px the video moves left in the Sport small view */
+    int mf_window_level;          /* MIBFlow 1.0.3-beta7: 0 = off, else 150/175/200/240 (Classic + Sport) */
     /* A posted waiting picture must exist before the thread can race an IDR. */
     /* Stable process-lifetime word owned by sink_omx_qnx.  The control thread
      * updates it atomically; EGL remains exclusively on the loader thread. */
@@ -886,6 +888,21 @@ static int ep_mibflow_artwork_enabled(void) {
 #endif
 }
 int screen_egl_present_mibflow_artwork(void) { return ep_mibflow_artwork_enabled(); }
+/* MIBFlow 1.0.3-beta7: the effective "map in the window" level written by the hook for this session
+ * (/tmp, RAM).  No file / anything else = off: the renderer never guesses on its own. */
+#ifndef MIBFLOW_WINDOW_EFF_FILE
+#define MIBFLOW_WINDOW_EFF_FILE "/tmp/mibflow_window_eff"
+#endif
+static int ep_mibflow_window_level(void) {
+    char buf[16];
+    size_t n;
+    FILE *f = fopen(MIBFLOW_WINDOW_EFF_FILE, "r");
+    if (!f) return 0;
+    n = fread(buf, 1, sizeof(buf) - 1, f);
+    fclose(f);
+    buf[n] = 0;
+    return mfw_parse(buf);
+}
 void screen_egl_present_note_session_end(screen_egl_present_t *p) {
     if (p) mf_vc_render_note("last-frame-after-session-end", p->frames, 0, 1);
 }
@@ -1075,6 +1092,13 @@ int screen_egl_present_start_loader(screen_egl_present_t *p) {
      * video is drawn 476 px left, so both kinds of apps land in the small window.  Read per
      * session start, like the hook reads it for /info.  GEM marker switches it off. */
     p->mf_sport_shift = access("/mnt/app/root/mibflow_sport_shift.off", F_OK) == 0 ? 0 : MIBFLOW_SPORT_SHIFT_PX;
+    /* 1.0.3-beta7: "map in the window" - the hook publishes the effective level (it also told the
+     * phone the matching safe areas); only with the 1920x724 canvas it forces. */
+    p->mf_window_level = ep_mibflow_window_level();
+    if (p->mf_window_level && p->src_width != 1920) p->mf_window_level = 0;
+    if (p->mf_window_level)
+        fprintf(stderr, "altscreen_render[egl]: MIBFlow map in the window %d%% (Classic/Sport), canvas %dx%d\n",
+                p->mf_window_level, p->src_width, p->src_height);
     /* MIBFlow 2.1.1: LuKa's 700 ms glass flight morphs the cached PRISM art into
      * video; with the black or MIBFlow waiting frame there is no PRISM to fly. */
     if (p->mf_artwork != 1) p->transition_pending = 0;
@@ -1104,6 +1128,15 @@ void screen_egl_present_set_stream_pending(screen_egl_present_t *p, int pending)
     int was_pending;
     if (!p) return;
     was_pending=__sync_lock_test_and_set(&p->loader_stream_pending, pending ? 1 : 0);
+    /* 1.0.3-beta7: a new phone stream = a new session; the presenter survives reconnects, so the
+     * "map in the window" level is read again here (the hook wrote it before the stream started). */
+    if (pending && !was_pending) {
+        int lv = ep_mibflow_window_level();
+        if (lv && p->src_width != 1920) lv = 0;
+        if (lv != p->mf_window_level)
+            fprintf(stderr, "altscreen_render[egl]: MIBFlow map in the window %d%% -> %d%%\n", p->mf_window_level, lv);
+        p->mf_window_level = lv;
+    }
     /* One deadline per incoming stream, including a persistent idle loader.
      * Source attachment calls this again: it must not prolong the UX hold. */
     if (pending && !was_pending && p->loader_thread_started)
@@ -1280,7 +1313,17 @@ int screen_egl_present_frame(screen_egl_present_t *p,
         phase_us = n;
     }
     stage = "draw external image";
-    {
+    if (p->mf_window_level && p->loader_view_area_mode && *p->loader_view_area_mode == 1) {
+        /* 1.0.3-beta7: the whole canvas into the visible Classic / Sport window (GL origin = bottom left) */
+        int r[4];
+        int view = (p->loader_layout_style && *p->loader_layout_style == LOADER_STYLE_CLASSIC)
+                       ? MFW_VIEW_CLASSIC : MFW_VIEW_SPORT;
+        mfw_dest(view, p->mf_window_level, p->src_width, p->src_height, r);
+        glViewport(0, 0, p->width, p->height);
+        glClearColor(0.0f, 0.0f, 0.0f, 1.0f);
+        glClear(GL_COLOR_BUFFER_BIT);
+        glViewport(r[0], p->height - (r[1] + r[3]), r[2], r[3]);
+    } else {
         int dx = 0;
         if (p->mf_sport_shift && p->loader_view_area_mode && *p->loader_view_area_mode == 1 &&
             !(p->loader_layout_style && *p->loader_layout_style == LOADER_STYLE_CLASSIC))

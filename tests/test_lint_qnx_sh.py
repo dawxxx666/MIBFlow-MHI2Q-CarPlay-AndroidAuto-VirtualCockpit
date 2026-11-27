@@ -15,6 +15,14 @@ CASES = [
     ("ok_setdash", "#!/bin/sh\nset -u\nset -- $(cksum x)\necho \"$1\"\n", 0),
     ("ok_no_set_u", "#!/bin/sh\necho \"$1 $*\"\n", 0),
     ("bad_bash", "#!/bin/sh\nx=$(cat <<< hi)\nA=(1 2)\nlocal q=1\n[[ $a =~ b ]]\n", 4),
+    ("bad_k2_beta3", "#!/bin/sh\nfor a in $(echo x | while read -r b; do\n    case $b in x) echo y ;; esac\ndone); do :; done\n", 1),
+    ("bad_k2_oneline", "#!/bin/sh\nA=$(case $x in a) echo 1 ;; esac)\n", 1),
+    ("bad_k2_heredoc", "#!/bin/sh\nA=$(cat <<EOF\nhi\nEOF\n)\n", 1),
+    ("ok_k2_paren", "#!/bin/sh\nA=$( (echo case) )\nB=$(echo 'case x in a) ;;')\nC=$((1+2))\ncase $A in a) echo $(date) ;; esac\n", 0),
+    ("bad_k3_grep_m", "#!/bin/sh\nx=$(grep -m 1 a f | sed 's/a/b/')\n", 1),
+    ("bad_k3_grep_alt", "#!/bin/sh\nif grep -q 'a\\|b' f; then :; fi\n", 1),
+    ("bad_k3_tools", "#!/bin/sh\nsed -i 's/a/b/' f\nfind . -maxdepth 1\nls | xargs -r rm\nsort -V f\nT=$(mktemp)\n", 5),
+    ("ok_k3", "#!/bin/sh\ngrep -q a f\ngrep -v '\\[INF\\]' f | tail -n 5\nsed 's/a/b/' f > g\nfind /x -name '*.so'\necho \"posix.stat(x)\"\ngrep -E 'a|b' f\n", 0),
     ("ok_default", "#!/bin/sh\nA=${B:-524288}\ngrep -q '^P=11,10$' f\n", 0),
 ]
 with tempfile.TemporaryDirectory() as t:

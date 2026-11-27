@@ -1,7 +1,7 @@
 #!/bin/bash
-# MIBFlow 1.0.2-beta15 native build: LuKa main 2026-11-11 (91e301df) + MIBFlow native delta.
+# MIBFlow 1.0.3-beta7 native build: LuKa main 2026-11-11 (91e301df) + MIBFlow native delta.
 # Builds: hook NOAUDIO + hook AUDIO (+ APAC decoder) + altscreen_render + Android Auto hook/renderer (aa_port, FFmpeg).
-# Output: ~/Downloads/MIBFlow_1.0.2-beta15_NATIVE_BUILT.zip  (send this file back to Claude)
+# Output: ~/Downloads/MIBFlow_1.0.3-beta7_NATIVE_BUILT.zip  (send this file back to Claude)
 set -euo pipefail
 HERE="$(cd "$(dirname "$0")" && pwd)"
 cd "$HERE"
@@ -9,9 +9,9 @@ cd "$HERE"
 [ -e src ] || ln -s tree src
 IMG=qnx65-armv7-toolchain:8.5
 TOOLCHAIN_SHA=baa45224f18ae6b13c2e9c77c6663bb8181eb6a1
-OUTZIP="$HOME/Downloads/MIBFlow_1.0.2-beta15_NATIVE_BUILT.zip"
+OUTZIP="$HOME/Downloads/MIBFlow_1.0.3-beta7_NATIVE_BUILT.zip"
 
-echo "=== MIBFlow 1.0.2-beta15 native build ==="
+echo "=== MIBFlow 1.0.3-beta7 native build ==="
 command -v docker >/dev/null || { echo "BLOCKED: Docker nie jest zainstalowany / not installed"; exit 1; }
 docker info >/dev/null 2>&1 || { echo "BLOCKED: uruchom Docker Desktop i sprobuj ponownie"; exit 1; }
 
@@ -58,18 +58,18 @@ cp src/build/altscreen_render_aa out/altscreen_render_aa
 cp src/build/mibflow_slot out/mibflow_slot
 
 for f in out/*; do grep -q "MIBFlow" "$f" 2>/dev/null && echo "marker OK: $f" || true; done
-# 1.0.2-beta15: refuse a stale build (old sources / wrong folder)
-grep -q "MIBFlow 1.0.2-beta15 red" out/maneuver_render.red || { echo "BLOCKED: maneuver_render is not the 1.0.2-beta15 build"; exit 1; }
+# 1.0.3-beta7: refuse a stale build (old sources / wrong folder)
+grep -q "MIBFlow 1.0.3-beta7 red" out/maneuver_render.red || { echo "BLOCKED: maneuver_render is not the 1.0.3-beta7 build"; exit 1; }
 for h in out/libcarplay_hook_noaudio.so out/libcarplay_hook_audio.so; do
-  grep -q "cluster display sent to phone" "$h" || { echo "BLOCKED: $h has no VC density profile (not the 1.0.2-beta15 build)"; exit 1; }
-  grep -q "mibflow_sport_shift.off" "$h" || { echo "BLOCKED: $h is not the 1.0.2-beta15 build"; exit 1; }
-  grep -q "MIBFlow diag: %s" "$h" || { echo "BLOCKED: $h has no MIBFlow diag line (not the 1.0.2-beta15 build)"; exit 1; }
+  grep -q "cluster display sent to phone" "$h" || { echo "BLOCKED: $h has no VC density profile (not the 1.0.3-beta7 build)"; exit 1; }
+  grep -q "mibflow_sport_shift.off" "$h" || { echo "BLOCKED: $h is not the 1.0.3-beta7 build"; exit 1; }
+  grep -q "MIBFlow diag: %s" "$h" || { echo "BLOCKED: $h has no MIBFlow diag line (not the 1.0.3-beta7 build)"; exit 1; }
 done
 grep -q "mibflow_sport_shift.off" out/altscreen_render || { echo "BLOCKED: altscreen_render without the MIBFlow layer"; exit 1; }
 grep -q "aa_cluster.unpinned" out/libaa_cluster_hook.so || { echo "BLOCKED: AA hook looks wrong"; exit 1; }
 grep -q "altscreen_render.live" out/altscreen_render_aa || { echo "BLOCKED: AA renderer looks wrong"; exit 1; }
 grep -q "descriptor would not survive exec" out/mibflow_slot || { echo "BLOCKED: mibflow_slot looks wrong"; exit 1; }
-echo "1.0.2-beta15 markers OK"
+echo "1.0.3-beta7 markers OK"
 (cd out && shasum -a 256 * > SHA256SUMS.txt && cat SHA256SUMS.txt)
 cp logs/*.log out/ 2>/dev/null || true
 rm -f "$OUTZIP"

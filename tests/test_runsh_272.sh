@@ -92,11 +92,23 @@ sh run.sh aa_console_keys_on | grep -q "open the Android Auto screens" || f "aa_
 [ -e root/mibflow_aa_console_keys.on ] || f "aa_console_keys on marker"
 [ -e root/mibflow_aa_console_keys.off ] && f "aa_console_keys old off marker removed"
 sh run.sh aa_console_keys_off | grep -q "work as standard (default)" || f "aa_console_keys_off"
+# 1.0.3-beta6: wireless adapter compatibility mode marker
+sh run.sh adapter_compat_on | grep -q "Adapter compatibility mode ON" || f "adapter_compat_on"
+[ -e root/mibflow_adapter_compat.on ] || f "adapter_compat marker"
+sh run.sh adapter_compat_off | grep -q "mode OFF (default)" || f "adapter_compat_off"
+[ -e root/mibflow_adapter_compat.on ] && f "adapter_compat marker removed"
 [ -e root/mibflow_aa_console_keys.on ] && f "aa_console_keys on marker removed"
-sh run.sh radio_key_car | grep -q "car's radio" || f "radio_key_car"
-[ -e root/mibflow_radio_key_car.on ] || f "radio_key_car marker"
-sh run.sh radio_key_home | grep -q "home screen" || f "radio_key_home"
-[ -e root/mibflow_radio_key_car.on ] && f "radio_key_car marker removed"
+# 1.0.3-beta7: map in the window (Classic / Sport), levels 150/175/200/240
+for lv in 150 175 200 240; do
+    sh run.sh window_$lv | grep -q "Map in the cluster window: $lv%" || f "window_$lv message"
+    [ "$(cat root/mibflow_window_pct)" = $lv ] || f "window_$lv saved"
+done
+sh run.sh window_off | grep -q "OFF (default)" || f "window_off message"
+[ -e root/mibflow_window_pct ] && f "window_off removes the marker"
+if sh run.sh window_250 >/dev/null 2>&1 && [ -e root/mibflow_window_pct ]; then f "250 is not a level"; fi
+sed -n "/^    profile_recommended)/,/^        printf/p" run.sh | grep -q mibflow_window_pct || f "recommended clears mibflow_window_pct"
+# 1.0.3-beta7: no separate RADIO action any more
+sh run.sh radio_key_car 2>&1 | grep -q "car's radio" && f "radio_key_car must be gone"
 sh run.sh siri_short | grep -q "car voice control" || f "siri_short first press = OFF"
 [ -e root/mibflow_siri_short.off ] || f "siri off marker"
 sh run.sh siri_short | grep -q "(default)" || f "siri_short back ON"

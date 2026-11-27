@@ -594,15 +594,28 @@ static void *build_cluster_dict(int night, int zone_mode)
              * frame (Yanosik) centre on canvas x 720 -> panel x 244, inside the window.
              * 2.7.1: each rect may be replaced/moved by the "map zones" test (mibflow_safe_adjust). */
             int fr[4] = { FULL_SAFE_X, FULL_SAFE_Y, FULL_SAFE_W, FULL_SAFE_H };
+            /* 1.0.3-beta7 "map in the window": the renderer puts the whole canvas into the visible
+             * Sport / Classic window (no 476 px Sport shift then), so those safe frames are the window
+             * mapped onto the canvas (common/mibflow_window.h); the wide view is unchanged. */
+            const int wl = (fw == 1920) ? mibflow_window_pct() : 0;
             int sr[4] = { SMALLSCREEN_SAFE_X +
-                (access("/mnt/app/root/mibflow_sport_shift.off", F_OK) == 0 ? 0 : 476),
+                ((wl || access("/mnt/app/root/mibflow_sport_shift.off", F_OK) == 0) ? 0 : 476),
                 SMALLSCREEN_SAFE_Y, SMALLSCREEN_SAFE_W, SMALLSCREEN_SAFE_H };
             int cr[4] = { CLASSICSCREEN_SAFE_X, SMALLSCREEN_SAFE_Y, CLASSICSCREEN_SAFE_W, SMALLSCREEN_SAFE_H };
             int zf = mibflow_safe_adjust("wide", fr), zs = mibflow_safe_adjust("sport", sr),
                 zc = mibflow_safe_adjust("classic", cr);
+            int sp[4], cp[4];
+            if (wl) {
+                mfw_to_phone(MFW_VIEW_SPORT, wl, fw, fh, sr, sp);
+                mfw_to_phone(MFW_VIEW_CLASSIC, wl, fw, fh, cr, cp);
+                LOG_WARN(LOG_MODULE, "MIBFlow map in the window %d%%: Sport/Classic safe frames mapped onto %dx%d", wl, fw, fh);
+            } else {
+                sp[0] = MFS(sr[0]); sp[1] = MFS(sr[1]); sp[2] = MFS(sr[2]); sp[3] = MFS(sr[3]);
+                cp[0] = MFS(cr[0]); cp[1] = MFS(cr[1]); cp[2] = MFS(cr[2]); cp[3] = MFS(cr[3]);
+            }
             void *full = build_viewarea(0, 0, fw, fh, MFS(fr[0]), MFS(fr[1]), MFS(fr[2]), MFS(fr[3]));
-            void *split = build_viewarea(0, 0, fw, fh, MFS(sr[0]), MFS(sr[1]), MFS(sr[2]), MFS(sr[3]));
-            void *classic = build_viewarea(0, 0, fw, fh, MFS(cr[0]), MFS(cr[1]), MFS(cr[2]), MFS(cr[3]));
+            void *split = build_viewarea(0, 0, fw, fh, sp[0], sp[1], sp[2], sp[3]);
+            void *classic = build_viewarea(0, 0, fw, fh, cp[0], cp[1], cp[2], cp[3]);
             if (full && split && classic && k) {
                 cf_arrapp(arr, full);
                 cf_arrapp(arr, split);
@@ -613,8 +626,8 @@ static void *build_cluster_dict(int night, int zone_mode)
                          "declared viewAreas: visible=(0,0 %dx%d); fullscreen=(%d,%d %dx%d); sportscreen=(%d,%d %dx%d); classicscreen=(%d,%d %dx%d); zones wide/sport/classic=%d/%d/%d (0 std, 1 low, 2 file)",
                          fw, fh,
                          MFS(fr[0]), MFS(fr[1]), MFS(fr[2]), MFS(fr[3]),
-                         MFS(sr[0]), MFS(sr[1]), MFS(sr[2]), MFS(sr[3]),
-                         MFS(cr[0]), MFS(cr[1]), MFS(cr[2]), MFS(cr[3]), zf, zs, zc);
+                         sp[0], sp[1], sp[2], sp[3],
+                         cp[0], cp[1], cp[2], cp[3], zf, zs, zc);
             }
             if (full && cf_rel) cf_rel(full);
             if (split && cf_rel) cf_rel(split);

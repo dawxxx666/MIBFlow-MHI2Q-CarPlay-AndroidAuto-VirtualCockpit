@@ -17,6 +17,14 @@ Rules (each line can opt out with a trailing comment `# lint-ok: <reason>`):
       ${var:offset:len}, ${var//a/b} / ${var/a/b}, `declare`, `local` (use plain names),
       `source` (use .), `[[ ... =~ ... ]]`, `function name()` (mixed form),
       `&>` redirection, `mapfile`/`readarray`, `$'...'` strings.
+  K2  (1.0.3-beta4, beta3 broke in the emulator) `case` inside $( ... ): the QNX ksh88 counts the ')' of a
+      case pattern as the end of $( ) -> "syntax error: ';;' unexpected".  Also a here-document (<<) inside
+      $( ), which ksh88 does not parse either.  Checked on the whole file, across lines, the way ksh88 counts
+      parentheses (quotes and comments skipped).
+  K3  (1.0.3-beta5, emulator: "grep: illegal option -- m") tool options / tools the QNX 6.5 userland lacks:
+      grep -m/-o/-P/-z/--long, grep with \\| alternation (GNU only), sed -i/-r/-E/--long,
+      find -maxdepth/-mindepth/-printf/-delete/-regex, sort -V/-h, xargs -r/-0, date -d,
+      readlink -f, realpath, mktemp, seq, timeout, tac, stat.
 Function bodies are found with a simple brace counter on lines like `name() {`.
 """
 import os
@@ -110,6 +118,8 @@ def lint_file(path):
         for rx, what in K_RULES:
             if rx.search(nq):
                 findings.append((path, n, 'K1', what, raw.strip()))
+        for what in k3_line(nq, code):
+            findings.append((path, n, 'K3', what, raw.strip()))
         if set_u and not in_func and not one_line_func and after_set <= 0:
             cleaned = GUARDED.sub('', nq)
             if U_RAW.search(cleaned):
@@ -120,10 +130,89 @@ def lint_file(path):
     return findings
 
 
+
+CMD = r'(?:^|[;&|(`]|\$\()\s*(?:if\s+|!\s+|then\s+|do\s+|else\s+)?'
+K3_RULES = [
+    (re.compile(CMD + r'grep(?:\s+-[A-Za-z]+)*\s+-[A-Za-z]*[moPz][A-Za-z]*\b'), 'grep -m/-o/-P/-z'),
+    (re.compile(CMD + r'grep\s+(?:[^|;&]*\s)?--[a-z]'), 'grep --long-option'),
+    (re.compile(CMD + r'sed(?:\s+-[A-Za-z]+)*\s+-[A-Za-z]*[irE]'), 'sed -i/-r/-E'),
+    (re.compile(CMD + r'sed\s+--[a-z]'), 'sed --long-option'),
+    (re.compile(CMD + r'find\b[^|;&]*\s-(?:maxdepth|mindepth|printf|delete|regex)\b'), 'find -maxdepth/-mindepth/-printf/-delete/-regex'),
+    (re.compile(CMD + r'sort(?:\s+-[A-Za-z]+)*\s+-[A-Za-z]*[Vh]'), 'sort -V/-h'),
+    (re.compile(CMD + r'xargs(?:\s+-[A-Za-z]+)*\s+-[A-Za-z]*[r0]'), 'xargs -r/-0'),
+    (re.compile(CMD + r'date\s+(?:[^|;&]*\s)?-d\b'), 'date -d'),
+    (re.compile(CMD + r'readlink\s+-[A-Za-z]*f'), 'readlink -f'),
+    (re.compile(CMD + r'(?:realpath|mktemp|seq|timeout|tac|stat)\b(?!\s*\()'), 'tool not on QNX'),
+]
+GREP_ALT = re.compile(CMD + r'grep\b[^|;&]*\\\|')
+
+
+def k3_line(nq, code):
+    found = []
+    for rx, what in K3_RULES:
+        if rx.search(nq):
+            found.append(what)
+    if GREP_ALT.search(code):
+        found.append('grep with \\| (GNU only; use two greps or grep -e a -e b)')
+    return found
+
+def k2_findings(path, text):
+    """case / here-doc inside $( ... ), counted like ksh88: from '$(' to the first unbalanced ')'."""
+    out = []
+    n = len(text)
+    i = 0
+    line_of = lambda k: text.count('\n', 0, k) + 1
+    q = None
+    while i < n:
+        c = text[i]
+        if q:
+            if c == '\\' and q == '"':
+                i += 2; continue
+            if c == q:
+                q = None
+            i += 1; continue
+        if c in '"\'':
+            q = c; i += 1; continue
+        if c == '#' and (i == 0 or text[i - 1] in ' \t\n;'):
+            j = text.find('\n', i); i = n if j < 0 else j; continue
+        if c == '$' and i + 1 < n and text[i + 1] == '(' and not (i + 2 < n and text[i + 2] == '('):
+            start = i; j = i + 2; depth = 1; q2 = None; body = []
+            while j < n and depth:
+                d = text[j]
+                if q2:
+                    if d == '\\' and q2 == '"':
+                        body.append(' '); j += 2; continue
+                    if d == q2:
+                        q2 = None
+                    body.append(' '); j += 1; continue
+                if d in '"\'':
+                    q2 = d; body.append(' ')
+                elif d == '(':
+                    depth += 1; body.append(d)
+                elif d == ')':
+                    depth -= 1
+                    if depth:
+                        body.append(d)
+                else:
+                    body.append(d)
+                j += 1
+            b = ''.join(body)
+            if re.search(r'(^|[\s;|&(`])case\s', b):
+                out.append((path, line_of(start), 'K2', 'case inside $( ) (ksh88 ends $( ) at the case pattern )', text[start:start + 100].split('\n')[0]))
+            if re.search(r'(?<!<)<<(?!<)-?\s*[\'"]?[A-Za-z_]', b):
+                out.append((path, line_of(start), 'K2', 'here-document inside $( ) (ksh88)', text[start:start + 100].split('\n')[0]))
+            i = start + 2
+            continue
+        i += 1
+    return out
+
 def main(argv):
     roots = argv[1:] or ['.']
     # MIBFlow's own scripts only: M.I.B. (apps/, mod/custom.MIB_ORIGINAL.sh) and dev tests run elsewhere
-    skip = ('/apps/', '/tests/', 'custom.MIB_ORIGINAL.sh', '/tools/', '/Launcher/')
+    skip = ('/apps/', '/tests/', 'custom.MIB_ORIGINAL.sh', '/tools/', '/Launcher/',
+            # M.I.B.'s own modules shipped next to MIBFlow in WITH_MIB (not MIBFlow code)
+            '/mod/sshd/', '/mod/RSDB/', '/mod/ambient/', '/mod/gem/', '/mod/java/', '/mod/tmc/',
+            '/mod/usblauncher/', '/mod/model_db/', '/mod/patch_pattern/', '/mod/images/', '/mod/ringtones/')
     allf = []
     for r in roots:
         for dp, dn, fn in os.walk(r):
@@ -133,6 +222,21 @@ def main(argv):
                     continue
                 if is_shell(p):
                     allf.extend(lint_file(p))
+    # K2 over whole files (it spans lines); `# lint-ok` on the $( line opts out
+    for r in roots:
+        for dp, dn, fn in os.walk(r):
+            for f in fn:
+                p = os.path.join(dp, f)
+                if any(k in p for k in skip) or not is_shell(p):
+                    continue
+                try:
+                    t = open(p, encoding='utf-8', errors='replace').read()
+                except OSError:
+                    continue
+                lines = t.split('\n')
+                for fnd in k2_findings(p, t):
+                    if '# lint-ok' not in lines[fnd[1] - 1]:
+                        allf.append(fnd)
     for p, n, rule, what, src in allf:
         print('%s:%d: %s %s: %s' % (p, n, rule, what, src[:140]))
     print('lint_qnx_sh: %d finding(s)' % len(allf))
